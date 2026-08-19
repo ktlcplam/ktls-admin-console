@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - Reach for the Stars | KTLS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Canvas Confetti Library for visual reward fireworks -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        /* Card Entrance Animation */
+        @keyframes popBounce {
+            0% { transform: scale(0.6); opacity: 0; }
+            60% { transform: scale(1.08); opacity: 1; }
+            80% { transform: scale(0.95); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Glowing Aura Behind Star */
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.4)); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 0 25px rgba(255, 215, 0, 0.8)); }
+        }
+
+        /* 🌟 Pop & Spin Animation for the Star SVG/Image */
+        @keyframes starPopSpin {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            60% { transform: scale(1.3) rotate(15deg); opacity: 1; }
+            80% { transform: scale(0.9) rotate(-5deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .animate-pop-bounce {
+            animation: popBounce 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .animate-pulse-glow {
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+        .animate-star-pop {
+            animation: starPopSpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-indigo-50/50 font-sans text-gray-800 min-h-screen p-4 md:p-8">
+
+    <!-- 🌟 CELEBRATION QUEUE MODAL 🌟 -->
+    <div id="celebration-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div id="celebration-card" class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border text-center space-y-5 transition-all duration-300">
+            
+            <!-- Step Counter Header -->
+            <div class="flex justify-between items-center border-b pb-3 border-slate-100">
+                <span id="celeb-step-badge" class="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-700">
+                    Award 1 of 1
+                </span>
+                <span class="text-xs font-bold text-slate-400">🎉 New Achievement!</span>
+            </div>
+
+            <!-- Domain Icon & Animated Star Image -->
+            <div class="relative py-2 flex justify-center items-center">
+                <div id="celeb-icon-glow" class="w-28 h-28 rounded-full flex items-center justify-center bg-amber-100 animate-pulse-glow">
+                    <!-- Dynamic Star Render Target -->
+                    <img id="celeb-domain-img" src="" alt="Domain Star" class="w-20 h-20 object-contain filter drop-shadow-md">
+                </div>
+            </div>
+
+            <!-- Award Title & Points Info -->
+            <div class="space-y-1">
+                <h3 id="celeb-domain-title" class="text-lg font-black text-slate-900">Academic Star</h3>
+                <p id="celeb-reason" class="text-xs font-medium text-slate-500">Excellent performance in Math Quiz!</p>
+                <div id="celeb-points-badge" class="text-3xl font-black text-amber-500 pt-2 flex items-center justify-center gap-1">
+                    +<span id="celeb-points-count">5</span> ⭐
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <button id="celeb-next-btn" onclick="nextCelebrationAward()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-3.5 rounded-xl shadow-lg hover:shadow-indigo-500/25 transition-all transform active:scale-95">
+                Next Award →
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN STUDENT DASHBOARD -->
+    <div id="student-dashboard" class="max-w-4xl mx-auto space-y-6">
+        
+        <!-- HEADER WITH DIRECT STUDENT SELECTOR -->
+        <header class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-lg font-bold text-slate-900" id="student-name-display">Alex Chan</h1>
+                <span class="text-xs font-bold text-indigo-600" id="student-class-display">Class 4A</span>
+            </div>
+            <!-- DIRECT STUDENT SELECTOR DROPDOWNS -->
+            <div class="flex items-center gap-2 w-full md:w-auto">
+                <select id="class-select" onchange="handleClassChange()" class="text-xs p-2.5 rounded-xl border border-gray-200 bg-slate-50 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">-- Class --</option>
+                </select>
+                <select id="student-select" onchange="handleStudentSelectChange()" class="text-xs p-2.5 rounded-xl border border-gray-200 bg-slate-50 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">-- Student --</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- STAR TOTAL KPI -->
+        <div class="bg-gradient-to-r from-amber-400 to-amber-500 rounded-3xl p-6 text-white shadow-md flex justify-between items-center">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-amber-100">My Total Star Balance</p>
+                <div class="text-4xl font-black mt-1 flex items-center gap-2">⭐ <span id="student-stars-count">0</span></div>
+            </div>
+            <span class="text-5xl">🏆</span>
+        </div>
+
+        <!-- 💌 PARENT ENCOURAGEMENT CARD -->
+        <div class="bg-gradient-to-r from-rose-50 to-amber-50 border border-rose-200/80 rounded-3xl p-6 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                    <span>💌</span> Words from Home
+                </h2>
+                <span class="text-xs text-rose-500 font-bold flex items-center gap-1">❤️ Family Support</span>
+            </div>
+
+            <div id="parent-messages-container" class="space-y-2">
+                <!-- Messages populate here dynamically -->
+            </div>
+        </div>
+
+        <!-- 🌟 THE FOUR STAR DOMAINS SECTION -->
+        <div class="space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                    <span>🌟</span> My Growth Star Domains
+                </h2>
+                <span class="text-xs text-slate-400 font-medium">4 Core Pillars</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                
+                <!-- Academic Domain -->
+                <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 text-center space-y-2 shadow-sm flex flex-col items-center justify-between">
+                    <div id="card-star-academic" class="w-12 h-12 mx-auto flex items-center justify-center"></div>
+                    <div>
+                        <div class="text-xs font-bold text-amber-900">Academic</div>
+                        <div class="text-xl font-black text-amber-600" id="domain-academic-count">0</div>
+                        <div class="text-[10px] text-amber-700 font-semibold">Stars Earned</div>
+                    </div>
+                </div>
+
+                <!-- Moral Domain -->
+                <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-4 text-center space-y-2 shadow-sm flex flex-col items-center justify-between">
+                    <div id="card-star-moral" class="w-12 h-12 mx-auto flex items-center justify-center"></div>
+                    <div>
+                        <div class="text-xs font-bold text-emerald-900">Moral</div>
+                        <div class="text-xl font-black text-emerald-600" id="domain-moral-count">0</div>
+                        <div class="text-[10px] text-emerald-700 font-semibold">Stars Earned</div>
+                    </div>
+                </div>
+
+                <!-- Spiritual Domain -->
+                <div class="bg-purple-50 border border-purple-200/80 rounded-2xl p-4 text-center space-y-2 shadow-sm flex flex-col items-center justify-between">
+                    <div id="card-star-spiritual" class="w-12 h-12 mx-auto flex items-center justify-center"></div>
+                    <div>
+                        <div class="text-xs font-bold text-purple-900">Spiritual</div>
+                        <div class="text-xl font-black text-purple-600" id="domain-spiritual-count">0</div>
+                        <div class="text-[10px] text-purple-700 font-semibold">Stars Earned</div>
+                    </div>
+                </div>
+
+                <!-- Talent Domain -->
+                <div class="bg-rose-50 border border-rose-200/80 rounded-2xl p-4 text-center space-y-2 shadow-sm flex flex-col items-center justify-between">
+                    <div id="card-star-talent" class="w-12 h-12 mx-auto flex items-center justify-center"></div>
+                    <div>
+                        <div class="text-xs font-bold text-rose-900">Talent</div>
+                        <div class="text-xl font-black text-rose-600" id="domain-talent-count">0</div>
+                        <div class="text-[10px] text-rose-700 font-semibold">Stars Earned</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- REWARD SHOP SECTION -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <h2 class="font-bold text-slate-900 text-base flex items-center gap-2"><span>🎁</span> Reward Shop Catalog</h2>
+            <div id="reward-shop-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+    </div>
+
+    <script>
+        // -------------------------------------------------------------
+        // 🖼️ CUSTOM STAR IMAGES CONFIGURATION
+        // Enter the relative path or URL of your prepared star images below!
+        // -------------------------------------------------------------
+        const CUSTOM_STAR_IMAGES = {
+            academic:  'images/star-academic.png',   // Replace with your file path/URL
+            moral:     'images/star-moral.png',      // Replace with your file path/URL
+            spiritual: 'images/star-spiritual.png',  // Replace with your file path/URL
+            talent:    'images/star-talent.png'      // Replace with your file path/URL
+        };
+
+        let currentStudent = null;
+        let celebrationQueue = [];
+        let celebrationIndex = 0;
+        let audioCtx = null;
+
+        // Fallback Vector SVGs if custom image file is not found or fails
+        function makeSvgDataUri(svgContent) {
+            return `data:image/svg+xml;utf8,${encodeURIComponent(svgContent)}`;
+        }
+
+        const fallbackSvgs = {
+            academic: makeSvgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="gA" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><path d="M50 5 L63 35 L95 38 L71 60 L78 92 L50 75 L22 92 L29 60 L5 38 L37 35 Z" fill="url(#gA)" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="48" r="12" fill="#ffffff" opacity="0.9"/><text x="50" y="53" font-size="14" font-weight="bold" text-anchor="middle" fill="#92400e">📖</text></svg>`),
+            moral: makeSvgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="gM" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="50%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs><path d="M50 5 L63 35 L95 38 L71 60 L78 92 L50 75 L22 92 L29 60 L5 38 L37 35 Z" fill="url(#gM)" stroke="#064e3b" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="48" r="12" fill="#ffffff" opacity="0.9"/><text x="50" y="53" font-size="14" font-weight="bold" text-anchor="middle" fill="#065f46">🤝</text></svg>`),
+            spiritual: makeSvgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="gS" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e9d5ff"/><stop offset="50%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient></defs><path d="M50 5 L63 35 L95 38 L71 60 L78 92 L50 75 L22 92 L29 60 L5 38 L37 35 Z" fill="url(#gS)" stroke="#4c1d95" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="48" r="12" fill="#ffffff" opacity="0.9"/><text x="50" y="53" font-size="14" font-weight="bold" text-anchor="middle" fill="#5b21b6">🕊️</text></svg>`),
+            talent: makeSvgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="gT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fecdd3"/><stop offset="50%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#be123c"/></linearGradient></defs><path d="M50 5 L63 35 L95 38 L71 60 L78 92 L50 75 L22 92 L29 60 L5 38 L37 35 Z" fill="url(#gT)" stroke="#881337" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="48" r="12" fill="#ffffff" opacity="0.9"/><text x="50" y="53" font-size="14" font-weight="bold" text-anchor="middle" fill="#9f1239">🎨</text></svg>`)
+        };
+
+        // Helper to retrieve star image URL (Custom image first, fallback if omitted)
+        function getStarImg(domain) {
+            return CUSTOM_STAR_IMAGES[domain] || fallbackSvgs[domain];
+        }
+
+        // 📊 DEFAULT ROSTER
+        const defaultRoster = [
+            { id: 'S2001', name: 'Alex Chan', class: '4A', stars: 120 },
+            { id: 'S2002', name: 'Bella Wong', class: '4A', stars: 135 },
+            { id: 'S1001', name: 'Chloe Cheung', class: '4B', stars: 125 },
+            { id: 'S1002', name: 'Ethan Chan', class: '4B', stars: 110 },
+            { id: 'S1003', name: 'Grace Ho', class: '4B', stars: 142 },
+            { id: 'S3001', name: 'Daniel Yeung', class: '4C', stars: 108 }
+        ];
+
+        // Domain Style & Configuration Map
+        const domainConfigs = {
+            academic: {
+                title: "Academic Star",
+                bgGlow: "bg-amber-100",
+                textColor: "text-amber-600",
+                badgeBg: "bg-amber-100 text-amber-800",
+                btnBg: "bg-amber-500 hover:bg-amber-600",
+                confettiColors: ['#f59e0b', '#fbbf24', '#d97706', '#ffffff'],
+                notes: [523.25, 659.25, 783.99, 1046.50]
+            },
+            moral: {
+                title: "Moral Star",
+                bgGlow: "bg-emerald-100",
+                textColor: "text-emerald-600",
+                badgeBg: "bg-emerald-100 text-emerald-800",
+                btnBg: "bg-emerald-600 hover:bg-emerald-700",
+                confettiColors: ['#10b981', '#34d399', '#059669', '#ffffff'],
+                notes: [440.00, 554.37, 659.25]
+            },
+            spiritual: {
+                title: "Spiritual Star",
+                bgGlow: "bg-purple-100",
+                textColor: "text-purple-600",
+                badgeBg: "bg-purple-100 text-purple-800",
+                btnBg: "bg-purple-600 hover:bg-purple-700",
+                confettiColors: ['#8b5cf6', '#c084fc', '#7c3aed', '#ffffff'],
+                notes: [329.63, 493.88, 659.25, 987.77]
+            },
+            talent: {
+                title: "Talent Star",
+                bgGlow: "bg-rose-100",
+                textColor: "text-rose-600",
+                badgeBg: "bg-rose-100 text-rose-800",
+                btnBg: "bg-rose-500 hover:bg-rose-600",
+                confettiColors: ['#f43f5e', '#fb7185', '#e11d48', '#ffffff'],
+                notes: [698.46, 880.00, 1046.50, 1396.91]
+            }
+        };
+
+        // RENDER DOMAIN CARDS USING CUSTOM STAR IMAGES
+        function renderDomainCardStars() {
+            ['academic', 'moral', 'spiritual', 'talent'].forEach(domain => {
+                const el = document.getElementById(`card-star-${domain}`);
+                if (el) {
+                    const imgSrc = getStarImg(domain);
+                    const fallback = fallbackSvgs[domain];
+                    el.innerHTML = `<img src="${imgSrc}" onerror="this.onerror=null;this.src='${fallback}';" class="w-12 h-12 object-contain" alt="${domain} Star">`;
+                }
+            });
+        }
+
+        function playDomainAudio(domainKey) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const config = domainConfigs[domainKey] || domainConfigs.academic;
+                const notes = config.notes;
+
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+
+                    osc.type = domainKey === 'spiritual' ? 'sine' : (domainKey === 'talent' ? 'triangle' : 'sine');
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.1);
+
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime + idx * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + idx * 0.1 + 0.4);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(audioCtx.currentTime + idx * 0.1);
+                    osc.stop(audioCtx.currentTime + idx * 0.1 + 0.45);
+                });
+            } catch (e) {
+                console.log("Audio play deferred or unsupported", e);
+            }
+        }
+
+        function getStudentRoster() {
+            const storedRoster = localStorage.getItem('ktls_student_roster');
+            if (storedRoster) return JSON.parse(storedRoster);
+
+            const userDb = localStorage.getItem('ktls_user_db');
+            if (userDb) {
+                const users = JSON.parse(userDb);
+                return users.map((u, idx) => {
+                    const isArray = Array.isArray(u);
+                    return {
+                        id:    isArray ? (u[0] || 'S' + idx) : (u.id || 'S' + idx),
+                        name:  isArray ? u[1] : (u.name || u.ColumnB || u.B),
+                        class: isArray ? u[3] : (u.class || u.classInfo || u.ColumnD || u.D),
+                        stars: u.stars || 120
+                    };
+                }).filter(Boolean);
+            }
+            return defaultRoster;
+        }
+
+        function loadClassDropdown() {
+            const students = getStudentRoster();
+            const uniqueClasses = [...new Set(students.map(s => s.class))].filter(Boolean).sort();
+            
+            const classSelect = document.getElementById('class-select');
+            classSelect.innerHTML = uniqueClasses.map(c => `<option value="${c}">Class ${c}</option>`).join('');
+
+            renderDomainCardStars();
+
+            if (uniqueClasses.length > 0) {
+                classSelect.value = uniqueClasses[0];
+                handleClassChange();
+            }
+        }
+
+        function handleClassChange() {
+            const selectedClass = document.getElementById('class-select').value;
+            const studentSelect = document.getElementById('student-select');
+            
+            const students = getStudentRoster();
+            const classStudents = students.filter(s => s.class === selectedClass);
+
+            studentSelect.innerHTML = classStudents.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+
+            if (classStudents.length > 0) {
+                loadStudentProfile(classStudents[0].id);
+            }
+        }
+
+        function handleStudentSelectChange() {
+            const selectedId = document.getElementById('student-select').value;
+            if (selectedId) {
+                loadStudentProfile(selectedId);
+            }
+        }
+
+        function loadStudentProfile(studentId) {
+            const students = getStudentRoster();
+            const student = students.find(s => s.id === studentId);
+
+            if (student) {
+                currentStudent = student;
+
+                document.getElementById('student-name-display').innerText = student.name;
+                document.getElementById('student-class-display').innerText = `Class ${student.class}`;
+                document.getElementById('student-stars-count').innerText = student.stars;
+
+                updateDomainBreakdown(student.stars);
+                renderShop();
+                loadParentEncouragements(student);
+                checkAndTriggerCelebrations(student.id);
+            }
+        }
+
+        function loadParentEncouragements(student) {
+            const encouragements = JSON.parse(localStorage.getItem('ktls_parent_encouragements')) || [];
+            const container = document.getElementById('parent-messages-container');
+
+            const myMessages = encouragements.filter(msg => 
+                msg.childName.includes(student.name) || student.name.includes(msg.childName.split(' ')[0])
+            );
+
+            if (myMessages.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white/80 border border-slate-100 rounded-2xl p-4 text-center">
+                        <p class="text-xs text-slate-500 font-medium">Keep up the great effort! Your family is cheering for you! 🌟</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = myMessages.map(msg => `
+                <div class="bg-white rounded-2xl p-4 border border-rose-100 shadow-sm space-y-1">
+                    <div class="flex justify-between items-center text-[11px] text-slate-400">
+                        <span class="font-bold text-rose-600">From ${msg.parentName || 'Parent'}</span>
+                        <span class="font-medium">${msg.timestamp}</span>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-800 leading-relaxed">"${msg.message}"</p>
+                </div>
+            `).join('');
+        }
+
+        function checkAndTriggerCelebrations(studentId) {
+            const queueKey = `ktls_pending_awards_${studentId}`;
+            let pendingAwards = JSON.parse(localStorage.getItem(queueKey));
+
+            if (!pendingAwards || pendingAwards.length === 0) {
+                pendingAwards = [
+                    { domain: 'academic', points: 5, reason: 'Top score in Mathematics Assessment!' },
+                    { domain: 'moral', points: 3, reason: 'Demonstrated exceptional kindness to classmates' },
+                    { domain: 'spiritual', points: 4, reason: 'Active participation in morning reflection' },
+                    { domain: 'talent', points: 5, reason: 'Outstanding performance in Music Class!' }
+                ];
+                localStorage.setItem(queueKey, JSON.stringify(pendingAwards));
+            }
+
+            if (pendingAwards && pendingAwards.length > 0) {
+                celebrationQueue = pendingAwards;
+                celebrationIndex = 0;
+                displayCelebrationModal();
+            }
+        }
+
+        function displayCelebrationModal() {
+            if (celebrationIndex >= celebrationQueue.length) {
+                if (currentStudent) {
+                    localStorage.removeItem(`ktls_pending_awards_${currentStudent.id}`);
+                }
+                document.getElementById('celebration-modal').classList.add('hidden');
+                return;
+            }
+
+            const currentAward = celebrationQueue[celebrationIndex];
+            const config = domainConfigs[currentAward.domain] || domainConfigs.academic;
+
+            // Step Badge
+            const stepBadge = document.getElementById('celeb-step-badge');
+            stepBadge.innerText = `Award ${celebrationIndex + 1} of ${celebrationQueue.length}`;
+            stepBadge.className = `text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${config.badgeBg}`;
+
+            // Update Domain Star Image from CUSTOM_STAR_IMAGES
+            const domainImg = document.getElementById('celeb-domain-img');
+            const targetDomain = currentAward.domain;
+            domainImg.src = getStarImg(targetDomain);
+            domainImg.onerror = function() {
+                this.onerror = null;
+                this.src = fallbackSvgs[targetDomain];
+            };
+            
+            // Re-trigger star pop-spin CSS animation
+            domainImg.classList.remove('animate-star-pop');
+            void domainImg.offsetWidth; 
+            domainImg.classList.add('animate-star-pop');
+
+            // Icon background glow update
+            const iconGlow = document.getElementById('celeb-icon-glow');
+            iconGlow.className = `w-28 h-28 rounded-full flex items-center justify-center animate-pulse-glow ${config.bgGlow}`;
+
+            document.getElementById('celeb-domain-title').innerText = config.title;
+            document.getElementById('celeb-reason').innerText = currentAward.reason;
+            
+            const pointsBadge = document.getElementById('celeb-points-badge');
+            pointsBadge.className = `text-3xl font-black ${config.textColor} pt-2 flex items-center justify-center gap-1`;
+            document.getElementById('celeb-points-count').innerText = currentAward.points;
+
+            const btn = document.getElementById('celeb-next-btn');
+            btn.className = `w-full text-white font-bold text-xs py-3.5 rounded-xl shadow-lg transition-all transform active:scale-95 ${config.btnBg}`;
+            btn.innerText = (celebrationIndex === celebrationQueue.length - 1) ? "Claim All Stars 🎉" : "Next Award →";
+
+            // Card entrance animation
+            const modal = document.getElementById('celebration-modal');
+            const card = document.getElementById('celebration-card');
+            
+            modal.classList.remove('hidden');
+            card.classList.remove('animate-pop-bounce');
+            void card.offsetWidth; 
+            card.classList.add('animate-pop-bounce');
+
+            // Sound + Fireworks
+            playDomainAudio(targetDomain);
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 75,
+                    spread: 65,
+                    origin: { y: 0.6 },
+                    colors: config.confettiColors
+                });
+            }
+        }
+
+        function nextCelebrationAward() {
+            if (currentStudent && celebrationQueue[celebrationIndex]) {
+                const award = celebrationQueue[celebrationIndex];
+                currentStudent.stars += award.points;
+                document.getElementById('student-stars-count').innerText = currentStudent.stars;
+                updateDomainBreakdown(currentStudent.stars);
+            }
+
+            celebrationIndex++;
+            displayCelebrationModal();
+        }
+
+        function updateDomainBreakdown(totalStars) {
+            const academic = Math.floor(totalStars * 0.35);
+            const moral = Math.floor(totalStars * 0.25);
+            const spiritual = Math.floor(totalStars * 0.20);
+            const talent = totalStars - (academic + moral + spiritual);
+
+            document.getElementById('domain-academic-count').innerText = academic;
+            document.getElementById('domain-moral-count').innerText = moral;
+            document.getElementById('domain-spiritual-count').innerText = spiritual;
+            document.getElementById('domain-talent-count').innerText = talent;
+        }
+
+        function renderShop() {
+            const rewards = JSON.parse(localStorage.getItem('ktls_rewards_db')) || [
+                { id: "r1", title: "KTLS Stationery Set", cost: 40, stock: 18, icon: "✏️" },
+                { id: "r2", title: "Homework Pass", cost: 80, stock: 5, icon: "🎟️" },
+                { id: "r3", title: "Praise Certificate", cost: 30, stock: 25, icon: "📜" },
+                { id: "r4", title: "Class Prefect Badge", cost: 100, stock: 3, icon: "🏅" }
+            ];
+
+            document.getElementById('reward-shop-grid').innerHTML = rewards.map(r => `
+                <div class="border border-slate-200 rounded-2xl p-4 flex items-center justify-between bg-white shadow-sm hover:shadow transition">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl">${r.icon}</span>
+                        <div>
+                            <h3 class="font-bold text-xs text-slate-800">${r.title}</h3>
+                            <p class="text-xs text-amber-600 font-bold">${r.cost} ⭐</p>
+                        </div>
+                    </div>
+                    <button onclick="requestRedeem('${r.title}', ${r.cost})" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow transition">Redeem</button>
+                </div>
+            `).join('');
+        }
+
+        function requestRedeem(itemTitle, cost) {
+            if (!currentStudent) return;
+
+            if (currentStudent.stars < cost) {
+                alert(`❌ You need ${cost} stars to redeem this item. You currently have ${currentStudent.stars} stars.`);
+                return;
+            }
+
+            const redemptions = JSON.parse(localStorage.getItem('ktls_redemptions_db')) || [];
+            redemptions.push({
+                id: "req_" + Date.now(),
+                student: `${currentStudent.name} (Class ${currentStudent.class})`,
+                item: itemTitle,
+                cost: cost,
+                time: "Just now",
+                status: "pending"
+            });
+            localStorage.setItem('ktls_redemptions_db', JSON.stringify(redemptions));
+            alert("🎉 Redemption request sent to teachers for approval!");
+        }
+
+        document.addEventListener('DOMContentLoaded', loadClassDropdown);
+    </script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Portal - Reach for the Stars | KTLS</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 font-sans text-gray-800 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto space-y-6">
+
+        <!-- HEADER BAR -->
+        <header class="bg-indigo-900 text-white rounded-3xl p-6 shadow-md flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 shrink-0 bg-indigo-800 rounded-2xl flex items-center justify-center text-2xl border border-indigo-700">
+                    👩‍🏫
+                </div>
+                <div>
+                    <div class="text-[10px] font-bold text-indigo-300 uppercase tracking-widest">
+                        Kowloon True Light School
+                    </div>
+                    <h1 class="text-xl font-bold">Teacher Portal & Approvals</h1>
+                    <p class="text-xs text-indigo-200">Star Recognition & Award System</p>
+                </div>
+            </div>
+
+            <!-- DYNAMIC CLASS SELECTOR (POPULATED FROM CSV) -->
+            <div class="bg-indigo-800/80 border border-indigo-700 p-3 rounded-2xl flex items-center gap-3 w-full sm:w-auto">
+                <label for="class-select-header" class="text-xs font-bold text-indigo-200 whitespace-nowrap">Select Class:</label>
+                <select id="class-select-header" onchange="handleClassChange(this.value)" class="bg-white text-indigo-950 text-xs font-bold py-2 px-3 rounded-xl border border-indigo-300 focus:outline-none focus:ring-2 focus:ring-amber-400 w-full sm:w-48 cursor-pointer shadow-sm">
+                    <!-- Javascript populates classes dynamically from CSV -->
+                </select>
+            </div>
+        </header>
+
+        <!-- PORTAL NAVIGATION -->
+        <div class="flex flex-wrap gap-3 text-xs font-bold">
+            <a href="admin.html" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-xl transition shadow-sm">⚙️ Admin Console</a>
+            <a href="parent.html" class="bg-rose-500 hover:bg-rose-600 text-white px-4 py-2 rounded-xl transition shadow-sm">💌 Parent Portal</a>
+            <a href="student.html" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-xl transition shadow-sm">⭐ Student Portal</a>
+        </div>
+
+        <!-- MAIN LAYOUT GRID -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- LEFT COLUMN: STUDENT ROSTER -->
+            <div class="lg:col-span-2 space-y-4">
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
+                                👥 Roster for <span id="active-class-title" class="text-indigo-600 font-extrabold">--</span>
+                            </h2>
+                            <p class="text-xs text-gray-500">Select students below to award stars.</p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="search-student" onkeyup="filterStudents()" placeholder="Search student..." class="px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                            <button onclick="selectAll(true)" class="text-xs font-semibold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-xl transition">Select All</button>
+                            <button onclick="selectAll(false)" class="text-xs font-semibold text-slate-500 hover:bg-slate-100 px-2.5 py-1.5 rounded-xl transition">Clear</button>
+                        </div>
+                    </div>
+
+                    <div id="student-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[460px] overflow-y-auto pr-1">
+                        <!-- Student cards rendered here dynamically -->
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: AWARD FORM -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 space-y-5 sticky top-6">
+                    
+                    <div class="space-y-1">
+                        <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
+                            ⭐ Award Stars & Feedback
+                        </h2>
+                        <p class="text-xs text-gray-500">Choose domains to grant +5 stars each.</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-[11px] font-bold text-gray-700 uppercase tracking-wider">Select Domain Stars:</label>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <label class="cursor-pointer border border-amber-200 bg-amber-50/60 p-3 rounded-2xl flex items-center gap-2.5">
+                                <input type="checkbox" name="domain" value="academic" checked class="w-4 h-4 text-amber-600 rounded">
+                                <div>
+                                    <div class="font-bold text-amber-900">Academic</div>
+                                    <div class="text-[10px] text-amber-700">+5 Stars</div>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer border border-emerald-200 bg-emerald-50/60 p-3 rounded-2xl flex items-center gap-2.5">
+                                <input type="checkbox" name="domain" value="moral" checked class="w-4 h-4 text-emerald-600 rounded">
+                                <div>
+                                    <div class="font-bold text-emerald-900">Moral</div>
+                                    <div class="text-[10px] text-emerald-700">+5 Stars</div>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer border border-purple-200 bg-purple-50/60 p-3 rounded-2xl flex items-center gap-2.5">
+                                <input type="checkbox" name="domain" value="spiritual" class="w-4 h-4 text-purple-600 rounded">
+                                <div>
+                                    <div class="font-bold text-purple-900">Spiritual</div>
+                                    <div class="text-[10px] text-purple-700">+5 Stars</div>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer border border-rose-200 bg-rose-50/60 p-3 rounded-2xl flex items-center gap-2.5">
+                                <input type="checkbox" name="domain" value="talent" class="w-4 h-4 text-rose-600 rounded">
+                                <div>
+                                    <div class="font-bold text-rose-900">Talent</div>
+                                    <div class="text-[10px] text-rose-700">+5 Stars</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="teacher-note" class="text-[11px] font-bold text-gray-700 uppercase tracking-wider">Teacher Comment:</label>
+                        <textarea id="teacher-note" rows="3" class="w-full p-3 border border-slate-200 rounded-2xl text-xs focus:ring-2 focus:ring-indigo-400 focus:outline-none" placeholder="e.g. Excellent classroom effort!"></textarea>
+                    </div>
+
+                    <div class="space-y-2 pt-2">
+                        <button type="button" onclick="submitAward('student')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-2xl shadow-md transition text-xs flex items-center justify-center gap-2">
+                            <span>🚀 Award & Preview in Student Portal</span>
+                        </button>
+                        <button type="button" onclick="submitAward('parent')" class="w-full bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 font-bold py-3 rounded-2xl transition text-xs flex items-center justify-center gap-2">
+                            <span>💌 Pass to Parent Portal</span>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        const defaultRoster = [
+            { id: 'S1001', name: 'Chloe Cheung', class: '4B', stars: 125, avatar: '👧' },
+            { id: 'S1002', name: 'Ethan Chan', class: '4B', stars: 110, avatar: '👦' },
+            { id: 'S1003', name: 'Grace Ho', class: '4B', stars: 142, avatar: '👧' },
+            { id: 'S2001', name: 'Alexander Lam', class: '4A', stars: 118, avatar: '👦' },
+            { id: 'S3001', name: 'Daniel Yeung', class: '4C', stars: 108, avatar: '👦' }
+        ];
+
+        let allStudents = [];
+        let currentClass = '';
+
+        function loadRosterData() {
+            // Reads CSV roster saved from admin.html
+            const stored = localStorage.getItem('ktls_student_roster');
+            allStudents = stored ? JSON.parse(stored) : defaultRoster;
+            populateClassDropdown();
+        }
+
+        function populateClassDropdown() {
+            const select = document.getElementById('class-select-header');
+            if (!select) return;
+
+            select.innerHTML = '';
+
+            // Extract all unique classes dynamically from uploaded CSV data
+            const uniqueClasses = [...new Set(allStudents.map(s => s.class))].sort();
+
+            if (uniqueClasses.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = 'No Classes Found';
+                select.appendChild(opt);
+                return;
+            }
+
+            uniqueClasses.forEach(cls => {
+                const opt = document.createElement('option');
+                opt.value = cls;
+                opt.textContent = `Class ${cls}`;
+                select.appendChild(opt);
+            });
+
+            currentClass = uniqueClasses.includes('4B') ? '4B' : uniqueClasses[0];
+            select.value = currentClass;
+            handleClassChange(currentClass);
+        }
+
+        function handleClassChange(selectedClass) {
+            currentClass = selectedClass;
+            const titleEl = document.getElementById('active-class-title');
+            if (titleEl) titleEl.innerText = `Class ${selectedClass}`;
+            renderRoster();
+        }
+
+        function renderRoster() {
+            const grid = document.getElementById('student-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const studentsInClass = allStudents.filter(s => s.class === currentClass);
+
+            if (studentsInClass.length === 0) {
+                grid.innerHTML = `<div class="col-span-2 text-center py-8 text-gray-400 text-xs">No students found in Class ${currentClass}.</div>`;
+                return;
+            }
+
+            studentsInClass.forEach((student) => {
+                const card = document.createElement('div');
+                card.className = `student-card border p-3.5 rounded-2xl flex items-center justify-between cursor-pointer transition ${student.selected ? 'bg-indigo-50/80 border-indigo-300' : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100'}`;
+                card.onclick = () => toggleSelectStudent(student.id);
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" ${student.selected ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelectStudent('${student.id}')" class="w-4 h-4 text-indigo-600 rounded cursor-pointer">
+                        <div class="w-9 h-9 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-lg shadow-sm">
+                            ${student.avatar || '👧'}
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-gray-800">${student.name}</div>
+                            <div class="text-[10px] text-gray-400">ID: ${student.id}</div>
+                        </div>
+                    </div>
+                    <div class="text-xs font-black text-amber-600 bg-amber-50 px-2.5 py-1 rounded-xl border border-amber-200">
+                        ${student.stars} ⭐
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleSelectStudent(id) {
+            const student = allStudents.find(s => s.id === id);
+            if (student) {
+                student.selected = !student.selected;
+                renderRoster();
+            }
+        }
+
+        function selectAll(status) {
+            allStudents.filter(s => s.class === currentClass).forEach(s => s.selected = status);
+            renderRoster();
+        }
+
+        function filterStudents() {
+            const query = document.getElementById('search-student').value.toLowerCase();
+            document.querySelectorAll('.student-card').forEach(card => {
+                card.style.display = card.innerText.toLowerCase().includes(query) ? 'flex' : 'none';
+            });
+        }
+
+        function submitAward(destination) {
+            const selectedDomains = Array.from(document.querySelectorAll('input[name="domain"]:checked')).map(cb => cb.value);
+            
+            if (selectedDomains.length === 0) {
+                alert('Please select at least one star domain!');
+                return;
+            }
+
+            const selectedStudents = allStudents.filter(s => s.class === currentClass && s.selected);
+            const targetStudent = selectedStudents.length > 0 ? selectedStudents[0] : allStudents.find(s => s.class === currentClass) || allStudents[0];
+
+            if (targetStudent) {
+                targetStudent.stars += (selectedDomains.length * 5);
+                localStorage.setItem('ktls_student_roster', JSON.stringify(allStudents));
+                localStorage.setItem('ktls_active_student_id', targetStudent.id);
+            }
+
+            const domainsParam = selectedDomains.join(',');
+            const noteEl = document.getElementById('teacher-note');
+            const note = noteEl ? noteEl.value.trim() : '';
+
+            if (destination === 'student') {
+                window.location.href = `student.html?id=${targetStudent ? targetStudent.id : ''}&new=${domainsParam}`;
+            } else if (destination === 'parent') {
+                if (note) localStorage.setItem('parentEncouragement', note);
+                window.location.href = `parent.html?id=${targetStudent ? targetStudent.id : ''}`;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', loadRosterData);
+    </script>
+</body>
+</html>

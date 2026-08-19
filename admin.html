@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Admin Console - Reach for the Stars | KTLS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-100 font-sans text-gray-800 min-h-screen p-4 md:p-8 relative">
+
+    <!-- 🔒 ADMIN LOCK SCREEN MODAL -->
+    <div id="admin-lock-screen" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl space-y-5 text-center">
+            <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center text-3xl mx-auto border border-slate-200">
+                🔒
+            </div>
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Admin Portal Locked</h2>
+                <p class="text-xs text-gray-500 mt-1">Please enter the administrative password.</p>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <input type="password" id="admin-password-input" required placeholder="Enter Admin Password" class="w-full text-center text-sm p-3 rounded-xl border border-gray-300 focus:outline-none focus:border-slate-800 bg-slate-50 font-mono tracking-widest">
+                    <p id="password-error" class="hidden text-rose-600 text-xs font-bold mt-2">❌ Incorrect password! Default: admin123</p>
+                </div>
+
+                <div class="flex gap-2">
+                    <a href="index.html" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 rounded-xl transition text-center flex items-center justify-center">
+                        Back to Home
+                    </a>
+                    <button type="submit" class="w-1/2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-3 rounded-xl shadow transition">
+                        Unlock
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ⚙️ MAIN ADMIN DASHBOARD WRAPPER -->
+    <div id="admin-content" class="max-w-6xl mx-auto space-y-6 opacity-0 pointer-events-none transition-opacity duration-300">
+        
+        <!-- Header Bar -->
+        <header class="bg-slate-900 text-white rounded-3xl p-6 shadow-md flex flex-col lg:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 shrink-0 bg-slate-800 rounded-2xl flex items-center justify-center text-2xl border border-slate-700">
+                    🏫
+                </div>
+                <div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Kowloon True Light School</div>
+                    <h1 class="text-xl font-bold">⚙️ Master Admin Console</h1>
+                </div>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="flex flex-wrap justify-center bg-slate-800/80 p-1.5 rounded-2xl gap-1 text-xs font-bold">
+                <button id="tab-btn-analytics" onclick="switchTab('analytics')" class="px-3.5 py-2 rounded-xl text-white bg-slate-900 shadow transition">📊 Analytics</button>
+                <button id="tab-btn-roster" onclick="switchTab('roster')" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-white transition">👥 Rosters & Passwords</button>
+                <button id="tab-btn-csv" onclick="switchTab('csv')" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-white transition">📁 CSV Importer</button>
+                <button id="tab-btn-shop" onclick="switchTab('shop')" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-white transition">🎁 Reward Shop</button>
+                <button id="tab-btn-rules" onclick="switchTab('rules')" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-white transition">⭐ Domains & Settings</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="changeAdminPassword()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-bold transition">
+                    🔑 Changing admin password
+                </button>
+                <button onclick="lockAdminConsole()" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition">
+                    🔒 Hide screen
+                </button>
+            </div>
+        </header>
+
+        <!-- MODULE 1: ANALYTICS -->
+        <div id="tab-section-analytics" class="space-y-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-gray-400 uppercase">Total Stars Awarded</div>
+                    <div class="text-3xl font-black text-amber-500 mt-1 flex items-center gap-1">⭐ <span id="kpi-total-stars">2,480</span></div>
+                </div>
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-gray-400 uppercase">Active Accounts</div>
+                    <div class="text-3xl font-black text-slate-800 mt-1" id="kpi-active-users">5</div>
+                </div>
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-gray-400 uppercase">Top Growth Domain</div>
+                    <div class="text-xl font-black text-indigo-600 mt-1 truncate">📖 Academic</div>
+                </div>
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-gray-400 uppercase">Pending Redemptions</div>
+                    <div class="text-3xl font-black text-rose-500 mt-1" id="kpi-pending-count">1</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="font-bold text-slate-800 text-sm">🎯 Domain Points Breakdown</h2>
+                    <div class="h-64 flex items-center justify-center"><canvas id="domainChart"></canvas></div>
+                </div>
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="font-bold text-slate-800 text-sm">🏆 Class Performance</h2>
+                    <div class="h-64 flex items-center justify-center"><canvas id="classChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 2: ROSTER & USER PASSWORD MANAGEMENT -->
+        <div id="tab-section-roster" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <h2 class="font-bold text-slate-800 text-base flex items-center gap-2"><span>➕</span> Add Account & Set Password</h2>
+                <form onsubmit="handleCreateUser(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">User / Student ID</label>
+                        <input type="text" id="user-id-input" required placeholder="e.g. S1001" class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50 font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Full Name</label>
+                        <input type="text" id="user-fullname" required placeholder="e.g. Alex Chan" class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">User Role</label>
+                        <select id="user-role" onchange="toggleRoleFields()" required class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50">
+                            <option value="student">Student</option>
+                            <option value="teacher">Teacher</option>
+                            <option value="parent">Parent</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div id="field-class">
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Assigned Class</label>
+                        <select id="user-class" class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50">
+                            <option value="4A">Class 4A</option>
+                            <option value="4B">Class 4B</option>
+                            <option value="4C">Class 4C</option>
+                        </select>
+                    </div>
+                    <div id="field-linked-student" class="hidden">
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Link to Student ID</label>
+                        <select id="linked-student-id" class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Account Password</label>
+                        <input type="text" id="user-password" required placeholder="123456" value="123456" class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50 font-mono">
+                    </div>
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-3 rounded-xl shadow transition">Create Account</button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                    <h2 class="font-bold text-slate-800 text-base">Active Accounts & Password Control</h2>
+                    <button onclick="clearAllUsers()" class="text-[11px] font-bold text-rose-600 hover:underline">Reset Demo Accounts</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="text-slate-400 border-b border-gray-100 uppercase text-[10px]">
+                                <th class="pb-2">ID</th>
+                                <th class="pb-2">Name</th>
+                                <th class="pb-2">Role</th>
+                                <th class="pb-2">Class / Link</th>
+                                <th class="pb-2">Password</th>
+                                <th class="pb-2 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-table-body" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 3: CSV BULK IMPORTER -->
+        <div id="tab-section-csv" class="hidden bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                <div>
+                    <h2 class="font-bold text-slate-800 text-base">📁 CSV Bulk Account Importer</h2>
+                    <p class="text-xs text-gray-500">Format: StudentID, Name, Role, Class, LinkedTo, Password</p>
+                </div>
+                <button onclick="downloadSampleCSV()" class="text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl border border-indigo-200 transition">📥 Download Sample CSV</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center bg-slate-50 flex flex-col items-center justify-center space-y-2">
+                    <span class="text-3xl">📄</span>
+                    <label class="block text-xs font-bold text-slate-700">Upload CSV File</label>
+                    <input type="file" id="csv-file-input" accept=".csv" onchange="handleCSVFileUpload(event)" class="text-xs text-slate-500">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-700">Or Paste Raw CSV Data</label>
+                    <textarea id="csv-raw-input" rows="4" placeholder="StudentID,Name,Role,Class,LinkedTo,Password&#10;S1001,Chloe Cheung,student,4B,-,chloe123&#10;S1002,Lucas Ho,student,4B,-,lucas123&#10;P1002,Mr. Ho (Father),parent,-,S1002,parent123" class="w-full text-xs p-3 rounded-xl border border-gray-200 bg-slate-50 font-mono"></textarea>
+                    <button onclick="handleCSVPasteParse()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 rounded-xl transition">Parse Text Data</button>
+                </div>
+            </div>
+            <div id="csv-preview-container" class="hidden space-y-3 pt-4 border-t border-gray-100">
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-slate-700" id="preview-count-label">Parsed Records Preview</span>
+                    <button onclick="commitCSVImport()" class="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-xl shadow transition">✓ Confirm & Import Accounts</button>
+                </div>
+                <div class="max-h-56 overflow-y-auto border border-gray-200 rounded-2xl">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-500 border-b border-gray-200 sticky top-0">
+                            <tr>
+                                <th class="py-2 px-3">ID</th>
+                                <th class="py-2 px-3">Name</th>
+                                <th class="py-2 px-3">Role</th>
+                                <th class="py-2 px-3">Class</th>
+                                <th class="py-2 px-3">Linked To ID</th>
+                                <th class="py-2 px-3">Password</th>
+                            </tr>
+                        </thead>
+                        <tbody id="csv-preview-body" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 4: REWARD SHOP -->
+        <div id="tab-section-shop" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="font-bold text-slate-800 text-base">➕ Add Reward Item</h2>
+                    <form onsubmit="handleCreateReward(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Item Title</label>
+                            <input type="text" id="reward-title" required placeholder="e.g. KTLS Pencil Case" class="w-full text-xs p-3 rounded-xl border border-gray-200 bg-slate-50">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Stars Cost ⭐</label>
+                                <input type="number" id="reward-cost" required min="1" placeholder="40" class="w-full text-xs p-3 rounded-xl border border-gray-200 bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Stock</label>
+                                <input type="number" id="reward-stock" required min="1" placeholder="20" class="w-full text-xs p-3 rounded-xl border border-gray-200 bg-slate-50">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Category</label>
+                                <select id="reward-category" class="w-full text-xs p-3 rounded-xl border border-gray-200 bg-slate-50">
+                                    <option value="Stationery">Stationery</option>
+                                    <option value="Privilege">Privilege</option>
+                                    <option value="Special">Special</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Icon Emoji</label>
+                                <input type="text" id="reward-icon" required placeholder="✏️" value="✏️" class="w-full text-xs p-3 rounded-xl border border-gray-200 text-center bg-slate-50">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-3 rounded-xl shadow transition">Add Item to Catalog</button>
+                    </form>
+                </div>
+                <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="font-bold text-slate-800 text-base">Active Catalog Items</h2>
+                    <div id="catalog-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 5: SETTINGS & ROLLOVER -->
+        <div id="tab-section-rules" class="hidden space-y-6">
+            <div class="p-6 bg-slate-900 text-white rounded-3xl space-y-4">
+                <h3 class="font-bold text-base">📦 Annual Data Export & Rollover Engine</h3>
+                <p class="text-slate-400 text-xs">Export annual JSON backup files and reset redemptions/activity for the new academic year.</p>
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button onclick="exportAnnualData()" class="w-full sm:w-1/2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-3 rounded-xl transition">📥 Export Annual Data (.JSON)</button>
+                    <button onclick="executeSchoolYearReset('soft')" class="w-full sm:w-1/2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs py-3 rounded-xl transition">🔄 Soft Reset (New Academic Year)</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT MASTER ENGINE -->
+    <script>
+        const DEFAULT_ADMIN_PASS = "admin123";
+        let parsedCSVData = [];
+
+        const defaultUsers = [
+            { id: "S101", name: "Alex Chan", role: "student", classInfo: "4A", linkedTo: "-", password: "student123" },
+            { id: "S102", name: "Chloe Cheung", role: "student", classInfo: "4B", linkedTo: "-", password: "student123" },
+            { id: "T103", name: "Ms. Lee", role: "teacher", classInfo: "4A Homeroom", linkedTo: "-", password: "teacher123" },
+            { id: "P104", name: "Mr. Chan (Father)", role: "parent", classInfo: "-", linkedTo: "S101", password: "parent123" },
+            { id: "A105", name: "School Admin", role: "admin", classInfo: "All Classes", linkedTo: "-", password: "admin123" }
+        ];
+
+        function getUsers() { 
+            return JSON.parse(localStorage.getItem('ktls_user_db')) || defaultUsers; 
+        }
+
+        function saveUsers(users) { 
+            localStorage.setItem('ktls_user_db', JSON.stringify(users)); 
+            renderUserTable(); 
+            populateStudentDropdown(); 
+        }
+
+        function switchTab(tab) {
+            ['analytics', 'roster', 'csv', 'shop', 'rules'].forEach(t => {
+                const el = document.getElementById(`tab-section-${t}`);
+                if (el) el.classList.toggle('hidden', t !== tab);
+            });
+
+            if (tab === 'shop') renderRewardCatalog();
+            if (tab === 'roster') renderUserTable();
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById('admin-password-input').value;
+            if (pass === (localStorage.getItem('ktls_admin_password') || DEFAULT_ADMIN_PASS)) {
+                sessionStorage.setItem('ktls_admin_authenticated', 'true');
+                checkSessionAuth();
+            } else {
+                document.getElementById('password-error').classList.remove('hidden');
+            }
+        }
+
+        function checkSessionAuth() {
+            const auth = sessionStorage.getItem('ktls_admin_authenticated') === 'true';
+            document.getElementById('admin-lock-screen').classList.toggle('hidden', auth);
+            document.getElementById('admin-content').classList.toggle('opacity-0', !auth);
+            document.getElementById('admin-content').classList.toggle('pointer-events-none', !auth);
+            if (auth) {
+                initAnalytics();
+                renderUserTable();
+                renderRewardCatalog();
+                populateStudentDropdown();
+            }
+        }
+
+        function lockAdminConsole() { 
+            sessionStorage.removeItem('ktls_admin_authenticated'); 
+            checkSessionAuth(); 
+        }
+
+        function changeAdminPassword() {
+            const newPass = prompt("Enter new admin password:");
+            if (newPass && newPass.trim() !== '') {
+                localStorage.setItem('ktls_admin_password', newPass.trim());
+                alert("🔑 Admin password successfully updated!");
+            }
+        }
+
+        // --- 📥 SAMPLE CSV DOWNLOAD FUNCTION (WITH STUDENT ID) ---
+        function downloadSampleCSV() {
+            const csvRows = [
+                ["StudentID", "Name", "Role", "Class", "LinkedTo", "Password"],
+                ["S1001", "Chloe Cheung", "student", "4B", "-", "chloe123"],
+                ["S1002", "Lucas Ho", "student", "4B", "-", "lucas123"],
+                ["P1002", "Mr. Ho (Father)", "parent", "-", "S1002", "parent123"],
+                ["T1001", "Mr. Wong", "teacher", "4B Homeroom", "-", "teacher123"]
+            ];
+
+            const csvContent = "data:text/csv;charset=utf-8," + csvRows.map(e => e.join(",")).join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "ktls_sample_roster.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // --- 📁 CSV FILE & TEXT PARSER ENGINE ---
+        function handleCSVFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                parseAndPreviewCSV(e.target.result);
+            };
+            reader.readAsText(file);
+        }
+
+        function handleCSVPasteParse() {
+            const rawText = document.getElementById('csv-raw-input').value;
+            if (!rawText.trim()) {
+                alert("Please paste CSV data into the text box first.");
+                return;
+            }
+            parseAndPreviewCSV(rawText);
+        }
+
+        function parseAndPreviewCSV(csvText) {
+            const lines = csvText.trim().split('\n');
+            if (lines.length < 2) {
+                alert("CSV must contain a header row and at least 1 data row.");
+                return;
+            }
+
+            parsedCSVData = [];
+            for (let i = 1; i < lines.length; i++) {
+                const row = lines[i].split(',').map(item => item.trim());
+                if (row.length >= 2 && row[0]) {
+                    parsedCSVData.push({
+                        id: row[0] || ("U" + (Date.now() + i).toString().slice(-4)),
+                        name: row[1] || "Unknown",
+                        role: (row[2] || "student").toLowerCase(),
+                        classInfo: row[3] || "-",
+                        linkedTo: row[4] || "-",
+                        password: row[5] || "123456"
+                    });
+                }
+            }
+
+            const previewContainer = document.getElementById('csv-preview-container');
+            const previewBody = document.getElementById('csv-preview-body');
+            const previewCount = document.getElementById('preview-count-label');
+
+            previewCount.innerText = `Parsed ${parsedCSVData.length} Records Ready to Import:`;
+            previewBody.innerHTML = parsedCSVData.map(u => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2 px-3 font-mono text-indigo-600 font-bold">${u.id}</td>
+                    <td class="py-2 px-3 font-bold">${u.name}</td>
+                    <td class="py-2 px-3 uppercase text-[10px] font-bold text-slate-500">${u.role}</td>
+                    <td class="py-2 px-3 text-gray-500">${u.classInfo}</td>
+                    <td class="py-2 px-3 text-gray-500 font-mono">${u.linkedTo}</td>
+                    <td class="py-2 px-3 font-mono text-indigo-600 font-bold">${u.password}</td>
+                </tr>
+            `).join('');
+
+            previewContainer.classList.remove('hidden');
+        }
+
+        function commitCSVImport() {
+            if (parsedCSVData.length === 0) return;
+            const currentUsers = getUsers();
+            const updatedUsers = [...currentUsers, ...parsedCSVData];
+            saveUsers(updatedUsers);
+            alert(`✅ Successfully imported ${parsedCSVData.length} new accounts!`);
+            parsedCSVData = [];
+            document.getElementById('csv-preview-container').classList.add('hidden');
+            document.getElementById('csv-raw-input').value = '';
+            document.getElementById('csv-file-input').value = '';
+        }
+
+        // --- ROSTER MANAGEMENT ---
+        function handleCreateUser(e) {
+            e.preventDefault();
+            const users = getUsers();
+            users.push({
+                id: document.getElementById('user-id-input').value.trim() || ("U" + Date.now().toString().slice(-4)),
+                name: document.getElementById('user-fullname').value,
+                role: document.getElementById('user-role').value,
+                classInfo: document.getElementById('user-class').value,
+                linkedTo: document.getElementById('linked-student-id').value || '-',
+                password: document.getElementById('user-password').value || "123456"
+            });
+            saveUsers(users);
+            document.getElementById('user-id-input').value = '';
+            document.getElementById('user-fullname').value = '';
+        }
+
+        function resetUserPassword(id) {
+            const users = getUsers();
+            const user = users.find(u => u.id === id);
+            if (!user) return;
+            const newPass = prompt(`Set new password for ${user.name}:`, user.password || "123456");
+            if (newPass && newPass.trim() !== '') { 
+                user.password = newPass.trim(); 
+                saveUsers(users); 
+            }
+        }
+
+        function deleteUser(id) { 
+            saveUsers(getUsers().filter(u => u.id !== id)); 
+        }
+
+        function clearAllUsers() { 
+            if (confirm("Reset roster to default demo accounts?")) {
+                localStorage.removeItem('ktls_user_db'); 
+                renderUserTable(); 
+            }
+        }
+
+        function renderUserTable() {
+            const users = getUsers();
+            document.getElementById('kpi-active-users').innerText = users.length;
+            const tbody = document.getElementById('user-table-body');
+            if (tbody) {
+                tbody.innerHTML = users.map(u => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 font-mono font-bold text-indigo-600">${u.id}</td>
+                        <td class="py-3 font-bold text-slate-800">${u.name}</td>
+                        <td class="py-3 uppercase text-[10px] font-bold text-slate-500">${u.role}</td>
+                        <td class="py-3 text-gray-500">${u.role === 'parent' ? `Linked ID: ${u.linkedTo}` : u.classInfo}</td>
+                        <td class="py-3 font-mono text-xs text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded inline-block my-2">${u.password || '123456'}</td>
+                        <td class="py-3 text-right space-x-2">
+                            <button onclick="resetUserPassword('${u.id}')" class="text-indigo-600 font-bold hover:underline">🔑 Pass</button>
+                            <button onclick="deleteUser('${u.id}')" class="text-rose-500 font-bold hover:underline">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function toggleRoleFields() {
+            const role = document.getElementById('user-role').value;
+            document.getElementById('field-class').classList.toggle('hidden', role === 'parent');
+            document.getElementById('field-linked-student').classList.toggle('hidden', role !== 'parent');
+        }
+
+        function populateStudentDropdown() {
+            const students = getUsers().filter(u => u.role === 'student');
+            const select = document.getElementById('linked-student-id');
+            if (select) {
+                select.innerHTML = students.map(s => `<option value="${s.id}">${s.id} - ${s.name} (${s.classInfo})</option>`).join('');
+            }
+        }
+
+        // --- REWARD SHOP CATALOG MANAGEMENT ---
+        function handleCreateReward(e) {
+            e.preventDefault();
+            const rewards = JSON.parse(localStorage.getItem('ktls_rewards_db')) || [];
+            rewards.push({
+                id: "r_" + Date.now(),
+                title: document.getElementById('reward-title').value,
+                cost: parseInt(document.getElementById('reward-cost').value),
+                stock: parseInt(document.getElementById('reward-stock').value),
+                category: document.getElementById('reward-category').value,
+                icon: document.getElementById('reward-icon').value || "🎁"
+            });
+            localStorage.setItem('ktls_rewards_db', JSON.stringify(rewards));
+            document.getElementById('reward-title').value = '';
+            renderRewardCatalog();
+            alert("🎁 Reward item added successfully!");
+        }
+
+        function renderRewardCatalog() {
+            const rewards = JSON.parse(localStorage.getItem('ktls_rewards_db')) || [
+                { id: "r1", title: "KTLS Premium Pen", cost: 30, stock: 25, category: "Stationery", icon: "✏️" },
+                { id: "r2", title: "Homework Pass", cost: 100, stock: 10, category: "Privilege", icon: "🎟️" }
+            ];
+            const grid = document.getElementById('catalog-items-grid');
+            if (grid) {
+                grid.innerHTML = rewards.map(r => `
+                    <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">${r.icon}</span>
+                            <div>
+                                <h4 class="font-bold text-xs text-slate-800">${r.title}</h4>
+                                <p class="text-[11px] text-gray-500">${r.category} • Stock: ${r.stock}</p>
+                                <p class="text-xs font-bold text-amber-600 mt-0.5">${r.cost} ⭐</p>
+                            </div>
+                        </div>
+                        <button onclick="deleteReward('${r.id}')" class="text-rose-500 hover:text-rose-700 font-bold text-xs">Delete</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function deleteReward(id) {
+            let rewards = JSON.parse(localStorage.getItem('ktls_rewards_db')) || [];
+            rewards = rewards.filter(r => r.id !== id);
+            localStorage.setItem('ktls_rewards_db', JSON.stringify(rewards));
+            renderRewardCatalog();
+        }
+
+        // --- EXPORT & RESET ENGINE ---
+        function exportAnnualData() {
+            const backup = { 
+                exportDate: new Date().toISOString(), 
+                users: getUsers(),
+                rewards: JSON.parse(localStorage.getItem('ktls_rewards_db')) || []
+            };
+            const jsonStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backup, null, 2));
+            const a = document.createElement('a'); 
+            a.href = jsonStr; 
+            a.download = `KTLS_Backup_${new Date().getFullYear()}.json`; 
+            a.click();
+            alert("🎉 Annual snapshot exported!");
+        }
+
+        function executeSchoolYearReset(mode) {
+            if (confirm("Reset data for new school year? This will clear redemption requests.")) {
+                localStorage.removeItem('ktls_redemptions_db');
+                alert("🎉 School year reset complete!");
+                location.reload();
+            }
+        }
+
+        // --- CHART ANALYTICS INIT ---
+        function initAnalytics() {
+            const ctx1 = document.getElementById('domainChart')?.getContext('2d');
+            if (ctx1 && !window.chart1) {
+                window.chart1 = new Chart(ctx1, { 
+                    type: 'doughnut', 
+                    data: { 
+                        labels: ['Academic', 'Conduct', 'Service', 'Extracurricular'], 
+                        datasets: [{ 
+                            data: [45, 25, 20, 10], 
+                            backgroundColor: ['#6366f1','#10b981','#f59e0b','#ec4899'] 
+                        }] 
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+
+            const ctx2 = document.getElementById('classChart')?.getContext('2d');
+            if (ctx2 && !window.chart2) {
+                window.chart2 = new Chart(ctx2, { 
+                    type: 'bar', 
+                    data: { 
+                        labels: ['Class 4A', 'Class 4B', 'Class 4C'], 
+                        datasets: [{ 
+                            label: 'Total Stars', 
+                            data: [820, 940, 720], 
+                            backgroundColor: '#6366f1' 
+                        }] 
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkSessionAuth();
+            populateStudentDropdown();
+        });
+    </script>
+</body>
+</html>
+
+  

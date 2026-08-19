@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Portal - Reach for the Stars | KTLS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-amber-50/50 font-sans text-gray-800 min-h-screen p-4 md:p-8">
+
+    <!-- LOGIN MODAL -->
+    <div id="login-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4">
+            <div class="text-center space-y-1">
+                <span class="text-3xl">🏡</span>
+                <h2 class="text-lg font-bold text-slate-900">Parent Login</h2>
+            </div>
+            <form onsubmit="handleParentLogin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Select Account</label>
+                    <select id="parent-select" class="w-full text-xs p-3 rounded-xl border border-gray-200 bg-slate-50 font-bold"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Password</label>
+                    <input type="password" id="parent-pass" required placeholder="Enter password (default: parent123)" class="w-full text-xs p-3 rounded-xl border border-gray-200 bg-slate-50 font-mono">
+                </div>
+                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-3 rounded-xl shadow transition">View Child Progress</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="parent-dashboard" class="max-w-3xl mx-auto space-y-6 hidden">
+        <header class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center text-2xl">🏡</div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900" id="parent-name-display">Mr. Chan</h1>
+                    <span class="text-xs font-bold text-amber-600" id="linked-child-display">Linked to: Alex Chan (4A)</span>
+                </div>
+            </div>
+            <button onclick="logoutParent()" class="text-xs font-bold text-gray-500 hover:text-slate-800 bg-slate-100 px-3 py-1.5 rounded-xl">Logout</button>
+        </header>
+
+        <!-- CHILD PROGRESS -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <h2 class="font-bold text-slate-900 text-base">📊 Child Growth Overview</h2>
+            <div class="grid grid-cols-2 gap-4 text-center">
+                <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
+                    <p class="text-xs font-bold text-amber-800">Total Stars Earned</p>
+                    <p class="text-3xl font-black text-amber-600 mt-1">120 ⭐</p>
+                </div>
+                <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+                    <p class="text-xs font-bold text-emerald-800">Growth Rank</p>
+                    <p class="text-3xl font-black text-emerald-600 mt-1">Top 10% 🏆</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 💌 SEND ENCOURAGEMENT CARD -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                    <span>💌</span> Send Encouragement to Your Child
+                </h2>
+                <span class="text-xs text-amber-600 font-semibold">Build Confidence</span>
+            </div>
+
+            <!-- Quick Preset Chips -->
+            <div class="space-y-1">
+                <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Quick Presets</label>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="usePreset('So proud of your hard work! Keep shining! 🌟')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-1.5 rounded-full border border-amber-200 transition">🌟 So proud of you!</button>
+                    <button type="button" onclick="usePreset('Keep trying your best, you are doing great! 💪')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-1.5 rounded-full border border-amber-200 transition">💪 Keep trying your best!</button>
+                    <button type="button" onclick="usePreset('Remember that we love you and believe in you! ❤️')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-1.5 rounded-full border border-amber-200 transition">❤️ We believe in you!</button>
+                </div>
+            </div>
+
+            <!-- Custom Input Form -->
+            <form onsubmit="sendEncouragement(event)" class="space-y-3 pt-1">
+                <div>
+                    <textarea id="encouragement-text" rows="3" required placeholder="Write a warm note to inspire your child today..." class="w-full text-xs p-3 rounded-2xl border border-gray-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none transition"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-xs py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                    <span>Send Warm Words</span> 🚀
+                </button>
+            </form>
+
+            <!-- Sent Messages History -->
+            <div class="pt-4 border-t border-slate-100 space-y-2">
+                <h3 class="text-xs font-bold text-slate-700">Recent Encouragements Sent</h3>
+                <div id="sent-messages-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentParent = null;
+
+        const defaultParents = [
+            { id: 'P1001', name: 'Mr. Chan', linkedTo: 'Alex Chan (4A)', password: 'parent123' },
+            { id: 'P1002', name: 'Mrs. Cheung', linkedTo: 'Chloe Cheung (4B)', password: 'parent123' },
+            { id: 'P1003', name: 'Mr. Ho', linkedTo: 'Grace Ho (4B)', password: 'parent123' }
+        ];
+
+        function loadParentData() {
+            let users = JSON.parse(localStorage.getItem('ktls_user_db')) || [];
+            let parents = users.filter(u => u.role === 'parent');
+            
+            if (parents.length === 0) {
+                parents = defaultParents;
+            }
+
+            document.getElementById('parent-select').innerHTML = parents.map(p => 
+                `<option value="${p.id}">${p.name} — (${p.linkedTo})</option>`
+            ).join('');
+        }
+
+        function handleParentLogin(e) {
+            e.preventDefault();
+            let users = JSON.parse(localStorage.getItem('ktls_user_db')) || defaultParents;
+            const selectedId = document.getElementById('parent-select').value;
+            const parent = users.find(u => u.id === selectedId) || defaultParents.find(p => p.id === selectedId);
+
+            if (parent && (parent.password || 'parent123') === document.getElementById('parent-pass').value) {
+                currentParent = parent;
+                document.getElementById('login-modal').classList.add('hidden');
+                document.getElementById('parent-dashboard').classList.remove('hidden');
+                document.getElementById('parent-name-display').innerText = parent.name;
+                document.getElementById('linked-child-display').innerText = `Linked to: ${parent.linkedTo}`;
+                
+                renderSentEncouragements();
+            } else { 
+                alert("❌ Incorrect password!"); 
+            }
+        }
+
+        function usePreset(text) {
+            document.getElementById('encouragement-text').value = text;
+        }
+
+        function sendEncouragement(e) {
+            e.preventDefault();
+            if (!currentParent) return;
+
+            const textInput = document.getElementById('encouragement-text');
+            const messageText = textInput.value.trim();
+
+            if (!messageText) return;
+
+            const encouragements = JSON.parse(localStorage.getItem('ktls_parent_encouragements')) || [];
+            
+            const newEntry = {
+                id: 'enc_' + Date.now(),
+                parentId: currentParent.id,
+                parentName: currentParent.name,
+                childName: currentParent.linkedTo,
+                message: messageText,
+                timestamp: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+            };
+
+            encouragements.unshift(newEntry);
+            localStorage.setItem('ktls_parent_encouragements', JSON.stringify(encouragements));
+
+            textInput.value = '';
+            alert("✨ Message sent! Your child will see this message when they log into their portal.");
+            renderSentEncouragements();
+        }
+
+        function renderSentEncouragements() {
+            if (!currentParent) return;
+
+            const encouragements = JSON.parse(localStorage.getItem('ktls_parent_encouragements')) || [];
+            const mySent = encouragements.filter(item => item.parentId === currentParent.id || item.parentName === currentParent.name);
+
+            const container = document.getElementById('sent-messages-list');
+            if (mySent.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-400 italic">No encouragements sent yet.</p>`;
+                return;
+            }
+
+            container.innerHTML = mySent.map(msg => `
+                <div class="bg-amber-50/60 border border-amber-200/60 p-3 rounded-2xl flex justify-between items-start text-xs">
+                    <p class="text-amber-950 font-medium leading-relaxed">"${msg.message}"</p>
+                    <span class="text-[10px] text-amber-600 font-semibold whitespace-nowrap ml-2">${msg.timestamp}</span>
+                </div>
+            `).join('');
+        }
+
+        function logoutParent() {
+            currentParent = null;
+            document.getElementById('login-modal').classList.remove('hidden');
+            document.getElementById('parent-dashboard').classList.add('hidden');
+            document.getElementById('parent-pass').value = '';
+        }
+
+        document.addEventListener('DOMContentLoaded', loadParentData);
+    </script>
+</body>
+</html>

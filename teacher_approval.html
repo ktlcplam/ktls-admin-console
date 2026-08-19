@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reward Approvals Queue | KTLS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-purple-50/50 font-sans text-gray-800 min-h-screen p-4 md:p-8">
+    <div class="max-w-4xl mx-auto space-y-6">
+        <header class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-2xl">📋</div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900">Pending Approvals Queue</h1>
+                    <p class="text-xs text-gray-500">Review student reward redemption requests.</p>
+                </div>
+            </div>
+            <a href="teacher.html" class="text-xs font-bold text-gray-500">Back to Teacher Portal</a>
+        </header>
+
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="text-slate-400 border-b border-gray-100 uppercase text-[10px]">
+                            <th class="pb-2">Student</th>
+                            <th class="pb-2">Item Requested</th>
+                            <th class="pb-2">Cost</th>
+                            <th class="pb-2 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="approvals-tbody" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function renderQueue() {
+            const redemptions = JSON.parse(localStorage.getItem('ktls_redemptions_db')) || [
+                { id: "req1", student: "Chloe Cheung (4B)", item: "KTLS Stationery Set", cost: 40 }
+            ];
+            const tbody = document.getElementById('approvals-tbody');
+            if (redemptions.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-gray-400">🎉 No pending requests!</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = redemptions.map(r => `
+                <tr>
+                    <td class="py-3 font-bold text-slate-800">${r.student}</td>
+                    <td class="py-3">${r.item}</td>
+                    <td class="py-3 font-bold text-amber-600">${r.cost} ⭐</td>
+                    <td class="py-3 text-right">
+                        <button onclick="approve('${r.id}')" class="bg-emerald-600 text-white font-bold px-3 py-1 rounded-xl">✓ Approve</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function approve(id) {
+            let redemptions = JSON.parse(localStorage.getItem('ktls_redemptions_db')) || [];
+            redemptions = redemptions.filter(r => r.id !== id);
+            localStorage.setItem('ktls_redemptions_db', JSON.stringify(redemptions));
+            renderQueue();
+            alert("✅ Approved!");
+        }
+
+        document.addEventListener('DOMContentLoaded', renderQueue);
+    </script>
+</body>
+</html>
+  
