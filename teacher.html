@@ -9,10 +9,29 @@
 </head>
 <body class="bg-slate-100 font-sans text-gray-800 min-h-screen p-4 md:p-8">
 
-    <div class="max-w-5xl mx-auto space-y-6">
+    <!-- SUCCESS POPUP MODAL -->
+    <div id="success-alert" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-all">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100 text-center space-y-4">
+            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto border-4 border-emerald-50">
+                🎉
+            </div>
+            <div>
+                <h3 class="text-lg font-black text-slate-900">Points Awarded!</h3>
+                <p id="success-message" class="text-xs text-slate-600 mt-2 leading-relaxed font-medium">
+                    Stars successfully awarded!
+                </p>
+            </div>
+            <button onclick="document.getElementById('success-alert').classList.add('hidden')" 
+                    class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-2xl transition shadow-lg shadow-emerald-600/25 text-xs">
+                Great, Got It!
+            </button>
+        </div>
+    </div>
+
+    <div class="max-w-3xl mx-auto space-y-6">
 
         <!-- HEADER BAR -->
-        <header class="bg-indigo-900 text-white rounded-3xl p-6 shadow-md flex flex-col sm:flex-row justify-between items-center gap-4">
+        <header class="bg-indigo-900 text-white rounded-3xl p-6 shadow-md flex items-center justify-between gap-4">
             <div class="flex items-center gap-4">
                 <div class="w-12 h-12 shrink-0 bg-indigo-800 rounded-2xl flex items-center justify-center text-2xl border border-indigo-700">
                     👩‍🏫
@@ -21,131 +40,147 @@
                     <div class="text-[10px] font-bold text-indigo-300 uppercase tracking-widest">
                         Kowloon True Light School
                     </div>
-                    <h1 class="text-xl font-bold">Teacher Portal & Approvals</h1>
-                    <p class="text-xs text-indigo-200">Star Recognition & Award System</p>
+                    <h1 class="text-xl font-bold">Teacher Award Portal</h1>
+                    <p class="text-xs text-indigo-200">Star Recognition & Growth System</p>
                 </div>
             </div>
 
-            <!-- DYNAMIC CLASS SELECTOR (POPULATED FROM CSV) -->
-            <div class="bg-indigo-800/80 border border-indigo-700 p-3 rounded-2xl flex items-center gap-3 w-full sm:w-auto">
-                <label for="class-select-header" class="text-xs font-bold text-indigo-200 whitespace-nowrap">Select Class:</label>
-                <select id="class-select-header" onchange="handleClassChange(this.value)" class="bg-white text-indigo-950 text-xs font-bold py-2 px-3 rounded-xl border border-indigo-300 focus:outline-none focus:ring-2 focus:ring-amber-400 w-full sm:w-48 cursor-pointer shadow-sm">
-                    <!-- Javascript populates classes dynamically from CSV -->
-                </select>
-            </div>
+            <!-- DIRECT LINK TO TEACHER APPROVAL PAGE -->
+            <a href="teacher_approval.html" 
+               title="Go to Teacher Approval Page" 
+               class="flex items-center gap-2 bg-indigo-800 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-4 rounded-2xl border border-indigo-700 transition shadow-sm hover:shadow shrink-0">
+                <span class="text-base">📋</span>
+                <span class="hidden sm:inline">Approvals</span>
+            </a>
         </header>
 
-        <!-- PORTAL NAVIGATION -->
-        <div class="flex flex-wrap gap-3 text-xs font-bold">
-            <a href="admin.html" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-xl transition shadow-sm">⚙️ Admin Console</a>
-            <a href="parent.html" class="bg-rose-500 hover:bg-rose-600 text-white px-4 py-2 rounded-xl transition shadow-sm">💌 Parent Portal</a>
-            <a href="student.html" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-xl transition shadow-sm">⭐ Student Portal</a>
-        </div>
+        <!-- MAIN STEP-BY-STEP AWARD FORM CARD -->
+        <div class="bg-white rounded-3xl p-6 md:p-8 shadow-md border border-slate-200 space-y-6">
+            
+            <div class="border-b border-slate-100 pb-3">
+                <h2 class="text-lg font-black text-slate-900 flex items-center gap-2">
+                    ⭐ Award Stars & Feedback
+                </h2>
+                <p class="text-xs text-slate-500">Follow the steps below to award stars to students from your roster.</p>
+            </div>
 
-        <!-- MAIN LAYOUT GRID -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form onsubmit="handleAwardStars(event)" class="space-y-6">
 
-            <!-- LEFT COLUMN: STUDENT ROSTER -->
-            <div class="lg:col-span-2 space-y-4">
-                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
-                    
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-100">
-                        <div>
-                            <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
-                                👥 Roster for <span id="active-class-title" class="text-indigo-600 font-extrabold">--</span>
-                            </h2>
-                            <p class="text-xs text-gray-500">Select students below to award stars.</p>
-                        </div>
+                <!-- STEP 1: SELECT CLASS -->
+                <div class="space-y-2">
+                    <label for="class-select" class="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                        <span class="w-5 h-5 bg-indigo-100 text-indigo-800 rounded-full flex items-center justify-center text-[10px]">1</span>
+                        Select Class
+                    </label>
+                    <select id="class-select" onchange="handleClassChange(this.value)" required
+                            class="w-full text-sm font-bold p-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition cursor-pointer">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
 
+                <!-- STEP 2: SELECT STUDENT -->
+                <div class="space-y-2">
+                    <label for="student-select" class="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                        <span class="w-5 h-5 bg-indigo-100 text-indigo-800 rounded-full flex items-center justify-center text-[10px]">2</span>
+                        Select Student Name
+                    </label>
+                    <div class="relative">
+                        <select id="student-select" onchange="handleStudentChange()" required
+                                class="w-full text-sm font-bold p-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition cursor-pointer">
+                            <!-- Populated dynamically based on selected class -->
+                        </select>
+                    </div>
+
+                    <!-- Current Student Summary Badge -->
+                    <div id="student-info-badge" class="hidden bg-indigo-50/80 border border-indigo-100 p-3 rounded-2xl flex items-center justify-between text-xs mt-2">
                         <div class="flex items-center gap-2">
-                            <input type="text" id="search-student" onkeyup="filterStudents()" placeholder="Search student..." class="px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400">
-                            <button onclick="selectAll(true)" class="text-xs font-semibold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-xl transition">Select All</button>
-                            <button onclick="selectAll(false)" class="text-xs font-semibold text-slate-500 hover:bg-slate-100 px-2.5 py-1.5 rounded-xl transition">Clear</button>
+                            <span id="student-avatar" class="text-xl">🎓</span>
+                            <div>
+                                <span id="student-name-display" class="font-bold text-slate-900">--</span>
+                                <span id="student-id-display" class="text-[10px] text-slate-500 block">ID: --</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] text-indigo-600 font-bold block">Current Balance</span>
+                            <span id="student-stars-display" class="font-black text-amber-600 text-sm">0 ⭐</span>
                         </div>
                     </div>
-
-                    <div id="student-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[460px] overflow-y-auto pr-1">
-                        <!-- Student cards rendered here dynamically -->
-                    </div>
-
                 </div>
-            </div>
 
-            <!-- RIGHT COLUMN: AWARD FORM -->
-            <div class="lg:col-span-1">
-                <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 space-y-5 sticky top-6">
-                    
-                    <div class="space-y-1">
-                        <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
-                            ⭐ Award Stars & Feedback
-                        </h2>
-                        <p class="text-xs text-gray-500">Choose domains to grant +5 stars each.</p>
+                <!-- STEP 3: DECIDE DOMAIN -->
+                <div class="space-y-2 pt-1">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                        <span class="w-5 h-5 bg-indigo-100 text-indigo-800 rounded-full flex items-center justify-center text-[10px]">3</span>
+                        Select Domain (+5 Stars Each)
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                        <label class="cursor-pointer border border-amber-200 bg-amber-50/60 hover:bg-amber-100/60 p-3 rounded-2xl flex items-center gap-2.5 transition">
+                            <input type="checkbox" name="domain" value="Academic" checked class="w-4 h-4 text-amber-600 rounded">
+                            <div>
+                                <div class="font-bold text-amber-900">Academic</div>
+                                <div class="text-[10px] text-amber-700">+5 Stars</div>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100/60 p-3 rounded-2xl flex items-center gap-2.5 transition">
+                            <input type="checkbox" name="domain" value="Moral" checked class="w-4 h-4 text-emerald-600 rounded">
+                            <div>
+                                <div class="font-bold text-emerald-900">Moral</div>
+                                <div class="text-[10px] text-emerald-700">+5 Stars</div>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer border border-purple-200 bg-purple-50/60 hover:bg-purple-100/60 p-3 rounded-2xl flex items-center gap-2.5 transition">
+                            <input type="checkbox" name="domain" value="Spiritual" class="w-4 h-4 text-purple-600 rounded">
+                            <div>
+                                <div class="font-bold text-purple-900">Spiritual</div>
+                                <div class="text-[10px] text-purple-700">+5 Stars</div>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer border border-rose-200 bg-rose-50/60 hover:bg-rose-100/60 p-3 rounded-2xl flex items-center gap-2.5 transition">
+                            <input type="checkbox" name="domain" value="Talent" class="w-4 h-4 text-rose-600 rounded">
+                            <div>
+                                <div class="font-bold text-rose-900">Talent</div>
+                                <div class="text-[10px] text-rose-700">+5 Stars</div>
+                            </div>
+                        </label>
                     </div>
-
-                    <div class="space-y-2">
-                        <label class="text-[11px] font-bold text-gray-700 uppercase tracking-wider">Select Domain Stars:</label>
-                        <div class="grid grid-cols-2 gap-2 text-xs">
-                            <label class="cursor-pointer border border-amber-200 bg-amber-50/60 p-3 rounded-2xl flex items-center gap-2.5">
-                                <input type="checkbox" name="domain" value="academic" checked class="w-4 h-4 text-amber-600 rounded">
-                                <div>
-                                    <div class="font-bold text-amber-900">Academic</div>
-                                    <div class="text-[10px] text-amber-700">+5 Stars</div>
-                                </div>
-                            </label>
-
-                            <label class="cursor-pointer border border-emerald-200 bg-emerald-50/60 p-3 rounded-2xl flex items-center gap-2.5">
-                                <input type="checkbox" name="domain" value="moral" checked class="w-4 h-4 text-emerald-600 rounded">
-                                <div>
-                                    <div class="font-bold text-emerald-900">Moral</div>
-                                    <div class="text-[10px] text-emerald-700">+5 Stars</div>
-                                </div>
-                            </label>
-
-                            <label class="cursor-pointer border border-purple-200 bg-purple-50/60 p-3 rounded-2xl flex items-center gap-2.5">
-                                <input type="checkbox" name="domain" value="spiritual" class="w-4 h-4 text-purple-600 rounded">
-                                <div>
-                                    <div class="font-bold text-purple-900">Spiritual</div>
-                                    <div class="text-[10px] text-purple-700">+5 Stars</div>
-                                </div>
-                            </label>
-
-                            <label class="cursor-pointer border border-rose-200 bg-rose-50/60 p-3 rounded-2xl flex items-center gap-2.5">
-                                <input type="checkbox" name="domain" value="talent" class="w-4 h-4 text-rose-600 rounded">
-                                <div>
-                                    <div class="font-bold text-rose-900">Talent</div>
-                                    <div class="text-[10px] text-rose-700">+5 Stars</div>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label for="teacher-note" class="text-[11px] font-bold text-gray-700 uppercase tracking-wider">Teacher Comment:</label>
-                        <textarea id="teacher-note" rows="3" class="w-full p-3 border border-slate-200 rounded-2xl text-xs focus:ring-2 focus:ring-indigo-400 focus:outline-none" placeholder="e.g. Excellent classroom effort!"></textarea>
-                    </div>
-
-                    <div class="space-y-2 pt-2">
-                        <button type="button" onclick="submitAward('student')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-2xl shadow-md transition text-xs flex items-center justify-center gap-2">
-                            <span>🚀 Award & Preview in Student Portal</span>
-                        </button>
-                        <button type="button" onclick="submitAward('parent')" class="w-full bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 font-bold py-3 rounded-2xl transition text-xs flex items-center justify-center gap-2">
-                            <span>💌 Pass to Parent Portal</span>
-                        </button>
-                    </div>
-
                 </div>
-            </div>
+
+                <!-- STEP 4: MANDATORY REASON FOR GIVING POINTS -->
+                <div class="space-y-1.5 pt-1">
+                    <label for="teacher-note" class="block text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                        <span class="w-5 h-5 bg-indigo-100 text-indigo-800 rounded-full flex items-center justify-center text-[10px]">4</span>
+                        Reason for Giving Points <span class="text-rose-500 font-bold">*</span>
+                    </label>
+                    <textarea id="teacher-note" rows="3" required
+                              class="w-full p-3.5 border border-slate-200 rounded-2xl text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition" 
+                              placeholder="e.g. Active participation in class and showing great teamwork during group work."></textarea>
+                    <p class="text-[11px] text-slate-400">Please provide a clear reason for awarding these points.</p>
+                </div>
+
+                <!-- SUBMIT BUTTON -->
+                <div class="pt-3">
+                    <button type="submit" 
+                            class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold py-4 rounded-2xl shadow-lg hover:shadow-indigo-500/25 transition transform active:scale-95 text-xs flex items-center justify-center gap-2">
+                        <span>⭐ Add Points to Student</span>
+                    </button>
+                </div>
+
+            </form>
 
         </div>
 
     </div>
 
+    <!-- JAVASCRIPT LOGIC ENGINE -->
     <script>
         const defaultRoster = [
             { id: 'S1001', name: 'Chloe Cheung', class: '4B', stars: 125, avatar: '👧' },
             { id: 'S1002', name: 'Ethan Chan', class: '4B', stars: 110, avatar: '👦' },
             { id: 'S1003', name: 'Grace Ho', class: '4B', stars: 142, avatar: '👧' },
-            { id: 'S2001', name: 'Alexander Lam', class: '4A', stars: 118, avatar: '👦' },
+            { id: 'S2001', name: 'Alex Chan', class: '4A', stars: 120, avatar: '👦' },
             { id: 'S3001', name: 'Daniel Yeung', class: '4C', stars: 108, avatar: '👦' }
         ];
 
@@ -153,26 +188,38 @@
         let currentClass = '';
 
         function loadRosterData() {
-            // Reads CSV roster saved from admin.html
-            const stored = localStorage.getItem('ktls_student_roster');
-            allStudents = stored ? JSON.parse(stored) : defaultRoster;
+            const storedRoster = localStorage.getItem('ktls_student_roster');
+            const storedUsers = localStorage.getItem('ktls_user_db');
+
+            if (storedRoster) {
+                allStudents = JSON.parse(storedRoster);
+            } else if (storedUsers) {
+                const users = JSON.parse(storedUsers);
+                const students = users.filter(u => !u.role || u.role.toLowerCase() === 'student');
+                allStudents = students.map(s => ({
+                    id: s.id,
+                    name: s.name,
+                    class: s.classInfo || s.class || '4A',
+                    stars: s.stars || 100,
+                    avatar: s.avatar || '🎓'
+                }));
+            } else {
+                allStudents = defaultRoster;
+            }
+
             populateClassDropdown();
         }
 
         function populateClassDropdown() {
-            const select = document.getElementById('class-select-header');
-            if (!select) return;
+            const classSelect = document.getElementById('class-select');
+            if (!classSelect) return;
 
-            select.innerHTML = '';
+            classSelect.innerHTML = '';
 
-            // Extract all unique classes dynamically from uploaded CSV data
             const uniqueClasses = [...new Set(allStudents.map(s => s.class))].sort();
 
             if (uniqueClasses.length === 0) {
-                const opt = document.createElement('option');
-                opt.value = '';
-                opt.textContent = 'No Classes Found';
-                select.appendChild(opt);
+                classSelect.innerHTML = '<option value="">No Classes Found</option>';
                 return;
             }
 
@@ -180,103 +227,116 @@
                 const opt = document.createElement('option');
                 opt.value = cls;
                 opt.textContent = `Class ${cls}`;
-                select.appendChild(opt);
+                classSelect.appendChild(opt);
             });
 
-            currentClass = uniqueClasses.includes('4B') ? '4B' : uniqueClasses[0];
-            select.value = currentClass;
+            currentClass = uniqueClasses[0];
+            classSelect.value = currentClass;
             handleClassChange(currentClass);
         }
 
         function handleClassChange(selectedClass) {
             currentClass = selectedClass;
-            const titleEl = document.getElementById('active-class-title');
-            if (titleEl) titleEl.innerText = `Class ${selectedClass}`;
-            renderRoster();
-        }
+            const studentSelect = document.getElementById('student-select');
+            if (!studentSelect) return;
 
-        function renderRoster() {
-            const grid = document.getElementById('student-grid');
-            if (!grid) return;
-            grid.innerHTML = '';
+            studentSelect.innerHTML = '';
 
-            const studentsInClass = allStudents.filter(s => s.class === currentClass);
+            const studentsInClass = allStudents.filter(s => s.class === selectedClass);
 
             if (studentsInClass.length === 0) {
-                grid.innerHTML = `<div class="col-span-2 text-center py-8 text-gray-400 text-xs">No students found in Class ${currentClass}.</div>`;
+                studentSelect.innerHTML = '<option value="">No students in this class</option>';
+                document.getElementById('student-info-badge').classList.add('hidden');
                 return;
             }
 
-            studentsInClass.forEach((student) => {
-                const card = document.createElement('div');
-                card.className = `student-card border p-3.5 rounded-2xl flex items-center justify-between cursor-pointer transition ${student.selected ? 'bg-indigo-50/80 border-indigo-300' : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100'}`;
-                card.onclick = () => toggleSelectStudent(student.id);
-
-                card.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <input type="checkbox" ${student.selected ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelectStudent('${student.id}')" class="w-4 h-4 text-indigo-600 rounded cursor-pointer">
-                        <div class="w-9 h-9 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-lg shadow-sm">
-                            ${student.avatar || '👧'}
-                        </div>
-                        <div>
-                            <div class="text-xs font-bold text-gray-800">${student.name}</div>
-                            <div class="text-[10px] text-gray-400">ID: ${student.id}</div>
-                        </div>
-                    </div>
-                    <div class="text-xs font-black text-amber-600 bg-amber-50 px-2.5 py-1 rounded-xl border border-amber-200">
-                        ${student.stars} ⭐
-                    </div>
-                `;
-                grid.appendChild(card);
+            studentsInClass.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = `${s.name} (${s.id})`;
+                studentSelect.appendChild(opt);
             });
+
+            studentSelect.value = studentsInClass[0].id;
+            handleStudentChange();
         }
 
-        function toggleSelectStudent(id) {
-            const student = allStudents.find(s => s.id === id);
+        function handleStudentChange() {
+            const studentId = document.getElementById('student-select').value;
+            const student = allStudents.find(s => s.id === studentId);
+            const badge = document.getElementById('student-info-badge');
+
             if (student) {
-                student.selected = !student.selected;
-                renderRoster();
+                document.getElementById('student-avatar').innerText = student.avatar || '🎓';
+                document.getElementById('student-name-display').innerText = student.name;
+                document.getElementById('student-id-display').innerText = `ID: ${student.id}`;
+                document.getElementById('student-stars-display').innerText = `${student.stars} ⭐`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
             }
         }
 
-        function selectAll(status) {
-            allStudents.filter(s => s.class === currentClass).forEach(s => s.selected = status);
-            renderRoster();
-        }
+        function handleAwardStars(event) {
+            event.preventDefault();
 
-        function filterStudents() {
-            const query = document.getElementById('search-student').value.toLowerCase();
-            document.querySelectorAll('.student-card').forEach(card => {
-                card.style.display = card.innerText.toLowerCase().includes(query) ? 'flex' : 'none';
-            });
-        }
-
-        function submitAward(destination) {
+            const studentId = document.getElementById('student-select').value;
             const selectedDomains = Array.from(document.querySelectorAll('input[name="domain"]:checked')).map(cb => cb.value);
-            
-            if (selectedDomains.length === 0) {
-                alert('Please select at least one star domain!');
+            const reason = document.getElementById('teacher-note').value.trim();
+
+            if (!studentId) {
+                alert('Please select a student first!');
                 return;
             }
 
-            const selectedStudents = allStudents.filter(s => s.class === currentClass && s.selected);
-            const targetStudent = selectedStudents.length > 0 ? selectedStudents[0] : allStudents.find(s => s.class === currentClass) || allStudents[0];
+            if (selectedDomains.length === 0) {
+                alert('Please select at least one domain to award stars!');
+                return;
+            }
+
+            if (!reason) {
+                alert('Please enter a reason for awarding points!');
+                document.getElementById('teacher-note').focus();
+                return;
+            }
+
+            const targetStudent = allStudents.find(s => s.id === studentId);
 
             if (targetStudent) {
-                targetStudent.stars += (selectedDomains.length * 5);
+                const addedPoints = selectedDomains.length * 5;
+                targetStudent.stars = (targetStudent.stars || 0) + addedPoints;
+
+                const awardHistory = JSON.parse(localStorage.getItem('ktls_award_history') || '[]');
+                awardHistory.push({
+                    studentId: targetStudent.id,
+                    studentName: targetStudent.name,
+                    domains: selectedDomains,
+                    points: addedPoints,
+                    reason: reason,
+                    date: new Date().toLocaleString()
+                });
+                localStorage.setItem('ktls_award_history', JSON.stringify(awardHistory));
+
                 localStorage.setItem('ktls_student_roster', JSON.stringify(allStudents));
-                localStorage.setItem('ktls_active_student_id', targetStudent.id);
-            }
 
-            const domainsParam = selectedDomains.join(',');
-            const noteEl = document.getElementById('teacher-note');
-            const note = noteEl ? noteEl.value.trim() : '';
+                const storedUsers = localStorage.getItem('ktls_user_db');
+                if (storedUsers) {
+                    let users = JSON.parse(storedUsers);
+                    let userMatch = users.find(u => u.id === targetStudent.id);
+                    if (userMatch) {
+                        userMatch.stars = targetStudent.stars;
+                        localStorage.setItem('ktls_user_db', JSON.stringify(users));
+                    }
+                }
 
-            if (destination === 'student') {
-                window.location.href = `student.html?id=${targetStudent ? targetStudent.id : ''}&new=${domainsParam}`;
-            } else if (destination === 'parent') {
-                if (note) localStorage.setItem('parentEncouragement', note);
-                window.location.href = `parent.html?id=${targetStudent ? targetStudent.id : ''}`;
+                // Show success modal popup
+                const alertBox = document.getElementById('success-alert');
+                const alertMsg = document.getElementById('success-message');
+                alertMsg.innerText = `Successfully awarded +${addedPoints} stars (${selectedDomains.join(', ')}) to ${targetStudent.name}! Reason: "${reason}"`;
+                alertBox.classList.remove('hidden');
+
+                handleStudentChange();
+                document.getElementById('teacher-note').value = '';
             }
         }
 

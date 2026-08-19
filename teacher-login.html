@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Login - Reach for the Stars | KTLS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(147, 51, 234, 0.5)); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 0 14px rgba(147, 51, 234, 0.8)); }
+        }
+        .animate-star-glow {
+            animation: pulseGlow 2.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-100 via-indigo-50 to-slate-100 font-sans text-gray-800 min-h-screen flex items-center justify-center p-4">
+
+    <!-- LOGIN CARD CONTAINER -->
+    <div class="max-w-md w-full bg-white/95 backdrop-blur-md rounded-[2.5rem] p-6 sm:p-8 shadow-2xl border border-purple-100 text-center space-y-6 relative overflow-hidden">
+        
+        <!-- Header Badge -->
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-extrabold tracking-wide shadow-sm">
+            <span>👩‍🏫</span> TEACHER PORTAL LOGIN
+        </div>
+
+        <!-- School Logo & Header -->
+        <div class="space-y-3">
+            <div class="flex justify-center items-center">
+                <img src="images/school-logo.png" alt="KTLS School Logo" class="h-16 w-auto object-contain" onerror="this.style.display='none'">
+            </div>
+
+            <div class="space-y-1">
+                <div class="flex items-center justify-center gap-2">
+                    <img src="images/star-logo.png" alt="Star Logo" class="w-7 h-7 object-contain animate-star-glow" onerror="this.style.display='none'">
+                    <h1 class="text-2xl font-black text-slate-900 tracking-tight">Reach for the Stars</h1>
+                </div>
+                <p class="text-[11px] font-bold text-purple-600 uppercase tracking-widest">Kowloon True Light School (Primary Section)</p>
+            </div>
+        </div>
+
+        <!-- ERROR ALERT BOX -->
+        <div id="error-alert" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold p-3.5 rounded-2xl flex items-center justify-center gap-2 transition-all">
+            <span>❌</span> <span id="error-message">Invalid User name or Password!</span>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form onsubmit="handleTeacherLogin(event)" class="space-y-4 text-left">
+            <div>
+                <label for="username" class="block text-xs font-bold text-slate-700 mb-1 pl-1">
+                    User name / Teacher ID
+                </label>
+                <div class="relative">
+                    <input type="text" id="username" required placeholder="e.g. T000001 or Teacher A" 
+                           class="w-full text-sm p-3.5 pl-10 rounded-2xl border border-slate-200 bg-slate-50/80 font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                    <span class="absolute left-3.5 top-3.5 text-slate-400 text-sm">👤</span>
+                </div>
+            </div>
+
+            <div>
+                <label for="teacher-password" class="block text-xs font-bold text-slate-700 mb-1 pl-1">
+                    Password
+                </label>
+                <div class="relative">
+                    <input type="password" id="teacher-password" required placeholder="Enter password" 
+                           class="w-full text-sm p-3.5 pl-10 pr-10 rounded-2xl border border-slate-200 bg-slate-50/80 font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                    <span class="absolute left-3.5 top-3.5 text-slate-400 text-sm">🔑</span>
+                    <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 text-xs font-bold focus:outline-none">
+                        👁️
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-lg hover:shadow-purple-500/25 transition-all transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                <span>Login to Portal</span>
+                <span>👩‍🏫 →</span>
+            </button>
+        </form>
+
+        <!-- NAVIGATION FOOTER -->
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+            <a href="index.html" class="text-slate-500 hover:text-purple-600 font-bold transition flex items-center gap-1">
+                ← Back to Home
+            </a>
+            <span class="text-[11px] font-medium text-slate-400">KTLS Portal</span>
+        </div>
+
+    </div>
+
+    <!-- AUTHENTICATION JAVASCRIPT ENGINE -->
+    <script>
+        // Fallback default teacher users matching loginaccount-testing.csv structure
+        const defaultTeacherUsers = [
+            { id: "T000001", name: "Teacher A", role: "teacher", password: "T000001" },
+            { id: "T000002", name: "Teacher B", role: "teacher", password: "T000002" },
+            { id: "T000003", name: "Teacher C", role: "teacher", password: "T000003" }
+        ];
+
+        function handleTeacherLogin(event) {
+            event.preventDefault();
+            
+            const usernameInput = document.getElementById('username').value.trim();
+            const passwordInput = document.getElementById('teacher-password').value.trim();
+            const errorAlert = document.getElementById('error-alert');
+            const errorMessage = document.getElementById('error-message');
+
+            errorAlert.classList.add('hidden');
+
+            // 1. Retrieve user database saved by Admin CSV upload
+            const savedUsers = localStorage.getItem('ktls_user_db');
+            let userDatabase = savedUsers ? JSON.parse(savedUsers) : defaultTeacherUsers;
+
+            // 2. Search for matching teacher account with flexible key & whitespace handling
+            const teacherAcc = userDatabase.find(u => {
+                // Extract properties regardless of CSV column header casing or key names
+                const uId = (u.id || u.ID || u.username || u.Username || u.teacher_id || u['Teacher ID'] || '').toString().trim();
+                const uName = (u.name || u.Name || u.username || u.Username || u['Teacher Name'] || '').toString().trim();
+                const uPassword = (u.password || u.Password || u.pass || u.Pass || '').toString().trim();
+                const uRole = (u.role || u.Role || '').toString().trim().toLowerCase();
+
+                const targetUser = usernameInput.toLowerCase();
+                
+                // Allow authentication if role is 'teacher', unspecified, or ID starts with 'T'
+                const isTeacher = uRole === 'teacher' || uRole === '' || uId.toLowerCase().startsWith('t');
+
+                const matchesUsername = (uId.toLowerCase() === targetUser) || (uName.toLowerCase() === targetUser);
+                const matchesPassword = uPassword === passwordInput;
+
+                return isTeacher && matchesUsername && matchesPassword;
+            });
+
+            if (teacherAcc) {
+                const teacherId = (teacherAcc.id || teacherAcc.ID || teacherAcc.username || teacherAcc.Username || usernameInput).toString().trim();
+                const teacherName = (teacherAcc.name || teacherAcc.Name || teacherAcc.username || teacherAcc.Username || 'Teacher').toString().trim();
+
+                // 3. Prepare session object
+                const currentTeacherSession = {
+                    id: teacherId,
+                    name: teacherName,
+                    role: 'teacher'
+                };
+
+                // 4. Store active teacher session in localStorage
+                localStorage.setItem('ktls_current_teacher', JSON.stringify(currentTeacherSession));
+
+                // 5. Redirect to Teacher Portal Dashboard
+                window.location.href = 'teacher.html';
+            } else {
+                // Display error feedback
+                errorMessage.innerText = "Invalid Teacher User name or Password!";
+                errorAlert.classList.remove('hidden');
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('teacher-password');
+            passInput.type = passInput.type === 'password' ? 'text' : 'password';
+        }
+    </script>
+</body>
+</html>

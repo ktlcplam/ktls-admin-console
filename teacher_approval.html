@@ -3,23 +3,95 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reward Approvals Queue | KTLS</title>
+    <title>Reward & Certificate Approvals Queue | KTLS</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- JSZIP LIBRARY FOR PACKAGING IMAGES INTO ZIP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body class="bg-purple-50/50 font-sans text-gray-800 min-h-screen p-4 md:p-8">
-    <div class="max-w-4xl mx-auto space-y-6">
-        <header class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex justify-between items-center">
+    <div class="max-w-5xl mx-auto space-y-6">
+        
+        <!-- HEADER BAR -->
+        <header class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-4">
             <div class="flex items-center gap-3">
                 <div class="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center text-2xl">📋</div>
                 <div>
-                    <h1 class="text-lg font-bold text-slate-900">Pending Approvals Queue</h1>
-                    <p class="text-xs text-gray-500">Review student reward redemption requests.</p>
+                    <h1 class="text-lg font-bold text-slate-900">Teacher Approvals Center</h1>
+                    <p class="text-xs text-gray-500">Review student reward redemptions, certificates, and approval records.</p>
                 </div>
             </div>
-            <a href="teacher.html" class="text-xs font-bold text-gray-500">Back to Teacher Portal</a>
+            <div class="flex items-center gap-2">
+                <button onclick="exportCertificatesZip()" class="text-xs font-bold text-white bg-purple-700 hover:bg-purple-800 px-4 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                    <span>📦</span> Export Images (ZIP) Before Approval
+                </button>
+                <a href="teacher.html" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-4 py-2 rounded-xl transition">
+                    ← Back to Teacher Portal
+                </a>
+            </div>
         </header>
 
-        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <!-- CONTROLS & NAVIGATION TABS -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3">
+            <div class="flex flex-wrap gap-2">
+                <button id="tab-certificates-btn" onclick="switchTab('certificates')" 
+                        class="flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition bg-purple-700 text-white shadow-md">
+                    <span>📜 Parent Certificates</span>
+                    <span id="cert-badge-count" class="bg-purple-900 text-white text-[10px] px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button id="tab-redemptions-btn" onclick="switchTab('redemptions')" 
+                        class="flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                    <span>🎁 Reward Redemptions</span>
+                    <span id="redemption-badge-count" class="bg-slate-200 text-slate-700 text-[10px] px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button id="tab-history-btn" onclick="switchTab('history')" 
+                        class="flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                    <span>📜 Approval History Log</span>
+                    <span id="history-badge-count" class="bg-slate-200 text-slate-700 text-[10px] px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+
+            <!-- SEARCH FILTER -->
+            <div class="relative w-full sm:w-64">
+                <input type="text" id="search-input" oninput="filterTables()" placeholder="Search student or item..." 
+                       class="w-full bg-white text-xs border border-slate-200 rounded-xl pl-8 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                <span class="absolute left-2.5 top-2 text-slate-400 text-xs">🔍</span>
+            </div>
+        </div>
+
+        <!-- SECTION 1: PARENT CERTIFICATE SUBMISSIONS -->
+        <div id="certificates-section" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-800">4-Domain Certificate Submissions</h2>
+                    <p class="text-xs text-slate-400">Review certificates uploaded by parents to award student stars. Teachers can correct the domain before approval.</p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="text-slate-400 border-b border-gray-100 uppercase text-[10px]">
+                            <th class="pb-2">Student</th>
+                            <th class="pb-2">Domain (Editable)</th>
+                            <th class="pb-2">Certificate Title & Proof</th>
+                            <th class="pb-2">Stars to Award</th>
+                            <th class="pb-2 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="certificates-tbody" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION 2: REWARD REDEMPTIONS QUEUE -->
+        <div id="redemptions-section" class="hidden bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-800">Pending Reward Redemptions</h2>
+                    <p class="text-xs text-slate-400">Approve or fulfill student store item requests.</p>
+                </div>
+            </div>
+
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead>
@@ -34,40 +106,615 @@
                 </table>
             </div>
         </div>
+
+        <!-- SECTION 3: APPROVAL HISTORY LOG -->
+        <div id="history-section" class="hidden bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-800">Approved & Rejected History Log</h2>
+                    <p class="text-xs text-slate-400">Audit trail of all processed certificate awards and store redemptions.</p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="text-slate-400 border-b border-gray-100 uppercase text-[10px]">
+                            <th class="pb-2">Student</th>
+                            <th class="pb-2">Type / Domain</th>
+                            <th class="pb-2">Title / Reward Requested</th>
+                            <th class="pb-2">Approved / Rejected By</th>
+                            <th class="pb-2">Date & Time</th>
+                            <th class="pb-2 text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
 
+    <!-- DOCUMENT PREVIEW MODAL -->
+    <div id="document-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="handleBackdropClick(event)">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl relative">
+            <button onclick="closeDocumentModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-lg font-bold cursor-pointer">✕</button>
+            <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                <span class="text-2xl">📜</span>
+                <div>
+                    <h3 id="modal-cert-title" class="text-sm font-extrabold text-slate-900">Certificate Preview</h3>
+                    <p id="modal-student-name" class="text-xs text-purple-600 font-bold">Student Name</p>
+                </div>
+            </div>
+            <div id="modal-document-content" class="bg-slate-50 rounded-2xl p-4 border border-slate-200 min-h-[240px] flex flex-col items-center justify-center text-center space-y-3"></div>
+            <div class="flex justify-between items-center pt-2">
+                <span id="modal-date-tag" class="text-[11px] text-slate-400 font-medium">Submitted: --</span>
+                <button onclick="closeDocumentModal()" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer">
+                    Close Preview
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM APPROVAL CONFIRMATION MODAL -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative text-center">
+            <div class="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center text-2xl mx-auto">⚠️</div>
+            <div>
+                <h3 class="text-base font-extrabold text-slate-900">Reminder Before Approval</h3>
+                <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                    Please make sure you have pressed <strong class="text-purple-700">"📦 Export Images (ZIP) Before Approval"</strong> if you need to save certificate files!
+                </p>
+                <div class="mt-3 p-3 bg-rose-50 border border-rose-200 rounded-2xl text-[11px] font-bold text-rose-700 text-left">
+                    🚨 ALERT: You will NOT be able to export or save these certificate images after approval.
+                </div>
+            </div>
+            <p id="confirm-student-text" class="text-xs font-bold text-slate-800">Proceed with approval?</p>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeConfirmModal()" class="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer">
+                    Cancel & Export
+                </button>
+                <button onclick="executeApproval()" class="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-sm">
+                    Yes, Approve
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- REJECTION REASON MODAL -->
+    <div id="reject-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl relative text-center">
+            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-2xl mx-auto font-black">✕</div>
+            <div>
+                <h3 class="text-base font-extrabold text-slate-900">Reject Certificate Submission</h3>
+                <p class="text-xs text-slate-600 mt-1">Please record the reason for rejection so the parent can fix and re-submit.</p>
+            </div>
+            <div class="text-left">
+                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Reason for Rejection *</label>
+                <textarea id="reject-reason-input" rows="3" placeholder="e.g. Blurry photo, incorrect domain category, missing student name..." class="w-full text-xs p-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-rose-400 focus:outline-none transition"></textarea>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeRejectModal()" class="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer">
+                    Cancel
+                </button>
+                <button onclick="executeRejection()" class="w-1/2 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-sm">
+                    Confirm Rejection
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast" class="hidden fixed bottom-6 right-6 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 transition-all duration-300">
+        <span id="toast-icon">✅</span>
+        <span id="toast-message">Action saved successfully!</span>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC ENGINE -->
     <script>
-        function renderQueue() {
-            const redemptions = JSON.parse(localStorage.getItem('ktls_redemptions_db')) || [
-                { id: "req1", student: "Chloe Cheung (4B)", item: "KTLS Stationery Set", cost: 40 }
-            ];
-            const tbody = document.getElementById('approvals-tbody');
-            if (redemptions.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-gray-400">🎉 No pending requests!</td></tr>`;
+        const defaultCertificates = [
+            {
+                id: "cert_101",
+                studentId: "S1001",
+                studentName: "Chloe Cheung (4B)",
+                domain: "Academic",
+                title: "Hong Kong Mathematics Olympiad - Merit",
+                proofUrl: "#",
+                pointsRequested: 5,
+                date: "2026-03-28",
+                status: "Pending Teacher Approval"
+            },
+            {
+                id: "cert_102",
+                studentId: "S1002",
+                studentName: "Ethan Chan (4B)",
+                domain: "Talent",
+                title: "Piano Grade 5 Distinction Certificate",
+                proofUrl: "#",
+                pointsRequested: 5,
+                date: "2026-03-29",
+                status: "Pending Teacher Approval"
+            }
+        ];
+
+        const defaultRedemptions = [
+            { id: "req1", student: "Chloe Cheung (4B)", item: "KTLS Premium Pen", cost: 40 }
+        ];
+
+        const defaultHistory = [
+            {
+                class: "4A",
+                studentName: "Alex Chan",
+                domain: "Moral",
+                itemTitle: "Reading Champion (50 Stars)",
+                teacher: "Ms. Lee (T103)",
+                timestamp: "2026-07-20 10:30",
+                status: "Approved"
+            }
+        ];
+
+        let activeTab = 'certificates';
+        let pendingCertId = null;
+        let rejectingCertId = null;
+
+        function initStorageSeeds() {
+            if (!localStorage.getItem('ktls_certificate_requests_db')) {
+                localStorage.setItem('ktls_certificate_requests_db', JSON.stringify(defaultCertificates));
+            }
+            if (!localStorage.getItem('ktls_redemptions_db')) {
+                localStorage.setItem('ktls_redemptions_db', JSON.stringify(defaultRedemptions));
+            }
+            if (!localStorage.getItem('ktls_approval_history_db')) {
+                localStorage.setItem('ktls_approval_history_db', JSON.stringify(defaultHistory));
+            }
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'ktls_certificate_requests_db' || e.key === 'ktls_redemptions_db') {
+                renderCertificates();
+                renderQueue();
+                renderHistory();
+                showToast("Received new updates from Parent/Student Portal!", "🔄");
+            }
+        });
+
+        function showToast(message, icon = "✅") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-icon').innerText = icon;
+            document.getElementById('toast-message').innerText = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            const sections = {
+                certificates: document.getElementById('certificates-section'),
+                redemptions: document.getElementById('redemptions-section'),
+                history: document.getElementById('history-section')
+            };
+            const buttons = {
+                certificates: document.getElementById('tab-certificates-btn'),
+                redemptions: document.getElementById('tab-redemptions-btn'),
+                history: document.getElementById('tab-history-btn')
+            };
+
+            Object.keys(sections).forEach(key => {
+                if (key === tab) {
+                    sections[key].classList.remove('hidden');
+                    buttons[key].className = "flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition bg-purple-700 text-white shadow-md";
+                } else {
+                    sections[key].classList.add('hidden');
+                    buttons[key].className = "flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200";
+                }
+            });
+            filterTables();
+        }
+
+        function getDomainBadge(domain) {
+            const styles = {
+                'Academic': 'bg-amber-100 text-amber-800 border-amber-200',
+                'Moral': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'Spiritual': 'bg-purple-100 text-purple-800 border-purple-200',
+                'Talent': 'bg-rose-100 text-rose-800 border-rose-200',
+                'Store': 'bg-blue-100 text-blue-800 border-blue-200'
+            };
+            const style = styles[domain] || 'bg-gray-100 text-gray-800 border-gray-200';
+            return `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${style}">${domain || 'General'}</span>`;
+        }
+
+        function logHistoryRecord(record) {
+            const history = JSON.parse(localStorage.getItem('ktls_approval_history_db')) || [];
+            history.unshift(record);
+            localStorage.setItem('ktls_approval_history_db', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function updateCertDomain(id, newDomain) {
+            let certs = JSON.parse(localStorage.getItem('ktls_certificate_requests_db')) || [];
+            const cert = certs.find(c => c.id === id);
+            if (cert) {
+                cert.domain = newDomain;
+                localStorage.setItem('ktls_certificate_requests_db', JSON.stringify(certs));
+                showToast(`Domain corrected to ${newDomain}`, "✏️");
+            }
+        }
+
+        function renderCertificates() {
+            const certs = JSON.parse(localStorage.getItem('ktls_certificate_requests_db')) || [];
+            const pendingCerts = certs.filter(c => !c.status || c.status === 'Pending Teacher Approval');
+            const tbody = document.getElementById('certificates-tbody');
+            document.getElementById('cert-badge-count').innerText = pendingCerts.length;
+
+            if (pendingCerts.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-400">🎉 No pending certificate approvals!</td></tr>`;
                 return;
             }
-            tbody.innerHTML = redemptions.map(r => `
-                <tr>
-                    <td class="py-3 font-bold text-slate-800">${r.student}</td>
-                    <td class="py-3">${r.item}</td>
-                    <td class="py-3 font-bold text-amber-600">${r.cost} ⭐</td>
-                    <td class="py-3 text-right">
-                        <button onclick="approve('${r.id}')" class="bg-emerald-600 text-white font-bold px-3 py-1 rounded-xl">✓ Approve</button>
+
+            tbody.innerHTML = pendingCerts.map(c => `
+                <tr class="table-row-item">
+                    <td class="py-3 font-bold text-slate-800">${c.studentName}</td>
+                    <td class="py-3">
+                        <select id="domain-select-${c.id}" onchange="updateCertDomain('${c.id}', this.value)" class="text-xs p-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-400 cursor-pointer">
+                            <option value="Academic" ${c.domain === 'Academic' ? 'selected' : ''}>📖 Academic</option>
+                            <option value="Moral" ${c.domain === 'Moral' ? 'selected' : ''}>🤝 Moral</option>
+                            <option value="Spiritual" ${c.domain === 'Spiritual' ? 'selected' : ''}>✝️ Spiritual</option>
+                            <option value="Talent" ${c.domain === 'Talent' ? 'selected' : ''}>🎨 Talent</option>
+                        </select>
+                    </td>
+                    <td class="py-3">
+                        <div class="font-bold text-slate-800">${c.title}</div>
+                        <button onclick="viewDocument('${c.id}')" class="text-[11px] text-indigo-600 hover:text-indigo-800 font-bold underline cursor-pointer mt-0.5 inline-flex items-center gap-1">
+                            📄 View Uploaded Document
+                        </button>
+                    </td>
+                    <td class="py-3 font-black text-amber-600">+${c.pointsRequested || 5} ⭐</td>
+                    <td class="py-3 text-right space-x-1">
+                        <button onclick="approveCertificate('${c.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-xl transition shadow-sm cursor-pointer">✓ Approve & Add Stars</button>
+                        <button onclick="rejectCertificate('${c.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">✕ Reject</button>
                     </td>
                 </tr>
             `).join('');
         }
 
-        function approve(id) {
-            let redemptions = JSON.parse(localStorage.getItem('ktls_redemptions_db')) || [];
-            redemptions = redemptions.filter(r => r.id !== id);
-            localStorage.setItem('ktls_redemptions_db', JSON.stringify(redemptions));
-            renderQueue();
-            alert("✅ Approved!");
+        function viewDocument(certId) {
+            const certs = JSON.parse(localStorage.getItem('ktls_certificate_requests_db')) || [];
+            const cert = certs.find(c => c.id === certId);
+            if (!cert) return;
+
+            document.getElementById('modal-cert-title').innerText = cert.title || 'Certificate Verification';
+            document.getElementById('modal-student-name').innerText = `Student: ${cert.studentName}`;
+            document.getElementById('modal-date-tag').innerText = `Submitted: ${cert.date || 'Recent'}`;
+
+            const container = document.getElementById('modal-document-content');
+            const proof = cert.proofUrl || cert.proof || cert.documentUrl || cert.document;
+
+            if (proof && proof !== '#' && proof !== '') {
+                if (proof.startsWith('data:image') || proof.match(/\.(jpeg|jpg|gif|png|webp)($|\?)/i)) {
+                    container.innerHTML = `
+                        <img src="${proof}" alt="Certificate Proof" class="max-h-64 object-contain rounded-xl shadow-sm border border-slate-200" />
+                        <a href="${proof}" download="Certificate_${cert.id}.png" class="text-xs text-indigo-600 hover:underline font-bold pt-1">
+                            ⬇️ Download Full Image
+                        </a>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="text-center space-y-2">
+                            <span class="text-4xl">📄</span>
+                            <p class="text-xs font-bold text-slate-700">Official Submission Record Attached</p>
+                            <a href="${proof}" target="_blank" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+                                Open Document Link ↗
+                            </a>
+                        </div>
+                    `;
+                }
+            } else {
+                container.innerHTML = `
+                    <div class="p-4 border-2 border-dashed border-purple-200 rounded-2xl bg-purple-50/50 text-center space-y-2 w-full">
+                        <div class="text-3xl">🏆</div>
+                        <h4 class="text-xs font-extrabold text-purple-900 uppercase tracking-wider">${cert.title}</h4>
+                        <p class="text-[11px] text-slate-600 font-medium">Domain: <span class="font-bold text-purple-700">${cert.domain}</span></p>
+                        <div class="text-[10px] text-slate-400 bg-white p-2 rounded-xl border border-purple-100">
+                            [ Official School Certificate Submission Record ]
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('document-modal').classList.remove('hidden');
         }
 
-        document.addEventListener('DOMContentLoaded', renderQueue);
+        function closeDocumentModal() {
+            document.getElementById('document-modal').classList.add('hidden');
+        }
+
+        function handleBackdropClick(e) {
+            if (e.target.id === 'document-modal') closeDocumentModal();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeDocumentModal();
+        });
+
+        function approveCertificate(id) {
+            let certs = JSON.parse(localStorage.getItem('ktls_certificate_requests_db')) || [];
+            const targetCert = certs.find(c => c.id === id);
+
+            if (!targetCert) return;
+
+            pendingCertId = id;
+            document.getElementById('confirm-student-text').innerText = `Proceed with approval for ${targetCert.studentName}?`;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            pendingCertId = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function executeApproval() {
+            if (!pendingCertId) return;
+
+            let certs = JSON.parse(localStorage.getItem('ktls_certificate_requests_db')) || [];
+            const targetCert = certs.find(c => c.id === pendingCertId);
+
+            if (!targetCert) return;
+
+            const selectedDomainElem = document.getElementById(`domain-select-${pendingCertId}`);
+            const finalDomain = selectedDomainElem ? selectedDomainElem.value : targetCert.domain;
+            const pointsToAdd = targetCert.pointsRequested || 5;
+
+            // UPDATE STATUS ON CERTIFICATE FOR PARENT VIEW
+            targetCert.status = 'Approved';
+            targetCert.domain = finalDomain;
+
+            logHistoryRecord({
+                class: targetCert.studentName.match(/\(([^)]+)\)/)?.[1] || "N/A",
+                studentName: targetCert.studentName.replace(/\s*\([^)]*\)/, ''),
+                domain: finalDomain,
+                itemTitle: targetCert.title,
+                teacher: "Ms. Lee (T103)",
+                timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
+                status: "Approved"
+            });
+
+            localStorage.setItem('ktls_certificate_requests_db', JSON.stringify(certs));
+
+            closeConfirmModal();
+            showToast(`Approved under ${finalDomain}! +${pointsToAdd} stars awarded.`);
+            renderCertificates();
+        }
+
+        function rejectCertificate(id) {
+            rejectingCertId = id;
+            document.getElementById('reject-reason-input').value = '';
+            document.getElementById('reject-modal').classList.remove('hidden');
+        }
+
+        function closeRejectModal() {
+            rejectingCertId = null;
+            document.getElementById('reject-modal').classList.add('hidden');
+        }
+
+        function executeRejection() {
+            if (!rejectingCertId) return;
+
+            const reasonText = document.getElementById('reject-reason-input').value.trim();
+            if (!reasonText) {
+                alert("Please enter a reason for rejection.");
+                return;
+            }
+
+            let certs = JSON.parse(localStorage.getItem('ktls_certificate_requests_db')) || [];
+            const targetCert = certs.find(c => c.id === rejectingCertId);
+
+            if (targetCert) {
+                const selectedDomainElem = document.getElementById(`domain-select-${rejectingCertId}`);
+                const finalDomain = selectedDomainElem ? selectedDomainElem.value : targetCert.domain;
+
+                targetCert.status = 'Rejected';
+                targetCert.rejectionReason = reasonText;
+
+                logHistoryRecord({
+                    class: targetCert.studentName.match(/\(([^)]+)\)/)?.[1] || "N/A",
+                    studentName: targetCert.studentName.replace(/\s*\([^)]*\)/, ''),
+                    domain: finalDomain,
+                    itemTitle: targetCert.title,
+                    teacher: "Ms. Lee (T103)",
+                    timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
+                    status: "Rejected",
+                    reason: reasonText
+                });
+
+                localStorage.setItem('ktls_certificate_requests_db', JSON.stringify(certs));
+                closeRejectModal();
+                showToast("Certificate submission rejected with reason logged.", "🚨");
+                renderCertificates();
+            }
+        }
+
+        function renderQueue() {
+            const redemptions = JSON.parse(localStorage.getItem('ktls_redemptions_db')) || [];
+            const tbody = document.getElementById('approvals-tbody');
+            document.getElementById('redemption-badge-count').innerText = redemptions.length;
+
+            if (redemptions.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-gray-400">🎉 No pending redemption requests!</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = redemptions.map(r => `
+                <tr class="table-row-item">
+                    <td class="py-3 font-bold text-slate-800">${r.student}</td>
+                    <td class="py-3 font-medium text-slate-700">${r.item}</td>
+                    <td class="py-3 font-bold text-amber-600">${r.cost} ⭐</td>
+                    <td class="py-3 text-right space-x-1">
+                        <button onclick="approveRedemption('${r.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">✓ Fulfill</button>
+                        <button onclick="rejectRedemption('${r.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">✕ Reject</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function approveRedemption(id) {
+            let redemptions = JSON.parse(localStorage.getItem('ktls_redemptions_db')) || [];
+            const target = redemptions.find(r => r.id === id);
+
+            if (target) {
+                logHistoryRecord({
+                    class: target.student.match(/\(([^)]+)\)/)?.[1] || "N/A",
+                    studentName: target.student.replace(/\s*\([^)]*\)/, ''),
+                    domain: "Store",
+                    itemTitle: target.item,
+                    teacher: "Mr. Wong (T1001)",
+                    timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
+                    status: "Approved"
+                });
+
+                redemptions = redemptions.filter(r => r.id !== id);
+                localStorage.setItem('ktls_redemptions_db', JSON.stringify(redemptions));
+                renderQueue();
+                showToast("Redemption marked as fulfilled!");
+            }
+        }
+
+        function rejectRedemption(id) {
+            let redemptions = JSON.parse(localStorage.getItem('ktls_redemptions_db')) || [];
+            const target = redemptions.find(r => r.id === id);
+
+            if (target && confirm("Reject redemption request and refund stars?")) {
+                logHistoryRecord({
+                    class: target.student.match(/\(([^)]+)\)/)?.[1] || "N/A",
+                    studentName: target.student.replace(/\s*\([^)]*\)/, ''),
+                    domain: "Store",
+                    itemTitle: target.item,
+                    teacher: "Mr. Wong (T1001)",
+                    timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
+                    status: "Rejected"
+                });
+
+                redemptions = redemptions.filter(r => r.id !== id);
+                localStorage.setItem('ktls_redemptions_db', JSON.stringify(redemptions));
+                renderQueue();
+                showToast("Redemption request rejected & stars refunded.", "🚨");
+            }
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem('ktls_approval_history_db')) || [];
+            const tbody = document.getElementById('history-tbody');
+            document.getElementById('history-badge-count').innerText = history.length;
+
+            if (history.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-gray-400">No approval history recorded yet.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = history.map(h => `
+                <tr class="table-row-item">
+                    <td class="py-3 font-bold text-slate-800">${h.studentName} <span class="text-gray-400 font-normal text-[11px]">(${h.class})</span></td>
+                    <td class="py-3">${getDomainBadge(h.domain)}</td>
+                    <td class="py-3">
+                        <div class="font-medium text-slate-700">${h.itemTitle}</div>
+                        ${h.reason ? `<div class="text-[10px] text-rose-600 font-bold mt-0.5">Reason: ${h.reason}</div>` : ''}
+                    </td>
+                    <td class="py-3 text-slate-500">${h.teacher}</td>
+                    <td class="py-3 text-slate-400 text-[11px]">${h.timestamp}</td>
+                    <td class="py-3 text-right">
+                        ${h.status === 'Approved' 
+                            ? `<span class="bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full text-[10px]">✓ Approved</span>`
+                            : `<span class="bg-rose-100 text-rose-800 font-bold px-2.5 py-1 rounded-full text-[10px]">✕ Rejected</span>`}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterTables() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const activeSection = document.querySelector('#certificates-section:not(.hidden), #redemptions-section:not(.hidden), #history-section:not(.hidden)');
+            if (!activeSection) return;
+
+            const rows = activeSection.querySelectorAll('tbody tr.table-row-item');
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        }
+
+        /* EXPORT ALL CERTIFICATE FILES INTO ZIP ARCHIVE */
+        async function exportCertificatesZip() {
+            showToast("Packaging certificate archive...", "⏳");
+            
+            const certs = JSON.parse(localStorage.getItem('ktls_certificate_requests_db')) || [];
+            
+            if (!certs || certs.length === 0) {
+                showToast("No certificates available to export.", "⚠️");
+                return;
+            }
+
+            const zip = new JSZip();
+            const imgFolder = zip.folder("Certificate_Images");
+            let fileCount = 0;
+
+            let summaryManifest = "KTLS CERTIFICATE SUBMISSION AUDIT INDEX\n";
+            summaryManifest += `Generated On: ${new Date().toLocaleString()}\n`;
+            summaryManifest += "==================================================\n\n";
+
+            for (let i = 0; i < certs.length; i++) {
+                const c = certs[i];
+                const cleanStudent = (c.studentName || "Student").replace(/[^a-zA-Z0-9_\-]/g, "_");
+                const cleanDomain = (c.domain || "Domain").replace(/[^a-zA-Z0-9_\-]/g, "_");
+                const cleanTitle = (c.title || "Certificate").replace(/[^a-zA-Z0-9_\-]/g, "_");
+                
+                const filePrefix = `${i + 1}_${cleanStudent}_${cleanDomain}_${cleanTitle}`;
+                const proof = c.proofUrl || c.proof || c.documentUrl || c.document;
+
+                summaryManifest += `[Item ${i + 1}]\n`;
+                summaryManifest += `Student: ${c.studentName}\n`;
+                summaryManifest += `Domain: ${c.domain}\n`;
+                summaryManifest += `Title: ${c.title}\n`;
+                summaryManifest += `Points Requested: ${c.pointsRequested || 5}\n`;
+                summaryManifest += `Submitted Date: ${c.date || 'N/A'}\n\n`;
+
+                if (proof && proof.startsWith('data:image')) {
+                    const matches = proof.match(/^data:image\/([a-zA-Z+]+);base64,(.+)$/);
+                    if (matches) {
+                        const fileExt = matches[1] === 'jpeg' ? 'jpg' : matches[1];
+                        const rawBase64 = matches[2];
+                        imgFolder.file(`${filePrefix}.${fileExt}`, rawBase64, { base64: true });
+                        fileCount++;
+                    }
+                } else {
+                    imgFolder.file(`${filePrefix}_details.txt`, `Student: ${c.studentName}\nDomain: ${c.domain}\nTitle: ${c.title}\nProof Status: Official Submission`);
+                    fileCount++;
+                }
+            }
+
+            zip.file("Summary_Index.txt", summaryManifest);
+
+            try {
+                const zipContent = await zip.generateAsync({ type: "blob" });
+                const blobUrl = URL.createObjectURL(zipContent);
+                const downloadAnchor = document.createElement("a");
+                downloadAnchor.href = blobUrl;
+                downloadAnchor.download = `KTLS_Certificates_Archive_${new Date().toISOString().slice(0, 10)}.zip`;
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+                URL.revokeObjectURL(blobUrl);
+
+                showToast(`ZIP Archive generated (${fileCount} files included)!`, "📦");
+            } catch (err) {
+                console.error("Failed to generate ZIP archive:", err);
+                showToast("Failed to create ZIP archive.", "❌");
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initStorageSeeds();
+            renderCertificates();
+            renderQueue();
+            renderHistory();
+        });
     </script>
 </body>
 </html>
-  

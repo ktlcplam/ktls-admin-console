@@ -30,6 +30,51 @@
             100% { transform: scale(1) rotate(0deg); opacity: 1; }
         }
 
+        /* ☁️ Cute Floating Animations with Staggered Rhythms */
+        @keyframes floatStar1 {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(5deg); }
+        }
+        @keyframes floatStar2 {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(-6deg); }
+        }
+        @keyframes floatStar3 {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(4deg); }
+        }
+        @keyframes floatStar4 {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-11px) rotate(-5deg); }
+        }
+
+        /* 🎀 Cute Wiggle Action for Interactive Clicks & Hovers */
+        @keyframes cuteWiggle {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            20% { transform: scale(1.25) rotate(-16deg); }
+            40% { transform: scale(1.25) rotate(16deg); }
+            60% { transform: scale(1.2) rotate(-10deg); }
+            80% { transform: scale(1.1) rotate(5deg); }
+        }
+
+        .star-float-academic { animation: floatStar1 3.2s ease-in-out infinite; }
+        .star-float-moral    { animation: floatStar2 3.6s ease-in-out infinite 0.4s; }
+        .star-float-spiritual{ animation: floatStar3 3.0s ease-in-out infinite 0.8s; }
+        .star-float-talent   { animation: floatStar4 3.4s ease-in-out infinite 1.2s; }
+
+        .cute-star-interactive {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+            cursor: pointer;
+        }
+        .cute-star-interactive:hover {
+            filter: drop-shadow(0 6px 12px rgba(255, 215, 0, 0.6));
+            transform: scale(1.22) rotate(8deg);
+        }
+
+        .animate-cute-action {
+            animation: cuteWiggle 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) !important;
+        }
+
         .animate-pop-bounce {
             animation: popBounce 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
@@ -65,7 +110,7 @@
 
             <!-- Award Title & Points Info -->
             <div class="space-y-1">
-                <h3 id="celeb-domain-title" class="text-lg font-black text-slate-900">Academic Star</h3>
+                <h3 id="celeb-domain-title" class="text-lg font-black text-slate-900">Hugo (Academic Achievement)</h3>
                 <p id="celeb-reason" class="text-xs font-medium text-slate-500">Excellent performance in Math Quiz!</p>
                 <div id="celeb-points-badge" class="text-3xl font-black text-amber-500 pt-2 flex items-center justify-center gap-1">
                     +<span id="celeb-points-count">5</span> ⭐
@@ -82,33 +127,41 @@
     <!-- MAIN STUDENT DASHBOARD -->
     <div id="student-dashboard" class="max-w-4xl mx-auto space-y-6">
         
-        <!-- HEADER WITH DIRECT STUDENT SELECTOR -->
-        <header class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4">
-            <div>
-                <h1 class="text-lg font-bold text-slate-900" id="student-name-display">Alex Chan</h1>
-                <span class="text-xs font-bold text-indigo-600" id="student-class-display">Class 4A</span>
-            </div>
-            <!-- DIRECT STUDENT SELECTOR DROPDOWNS -->
-            <div class="flex items-center gap-2 w-full md:w-auto">
-                <select id="class-select" onchange="handleClassChange()" class="text-xs p-2.5 rounded-xl border border-gray-200 bg-slate-50 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="">-- Class --</option>
-                </select>
-                <select id="student-select" onchange="handleStudentSelectChange()" class="text-xs p-2.5 rounded-xl border border-gray-200 bg-slate-50 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="">-- Student --</option>
-                </select>
-            </div>
+        <!-- HEADER WITH STUDENT NAME ONLY -->
+        <header class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 text-center">
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight" id="student-name-display">Alex Chan</h1>
         </header>
 
-        <!-- STAR TOTAL KPI -->
-        <div class="bg-gradient-to-r from-amber-400 to-amber-500 rounded-3xl p-6 text-white shadow-md flex justify-between items-center">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-amber-100">My Total Star Balance</p>
-                <div class="text-4xl font-black mt-1 flex items-center gap-2">⭐ <span id="student-stars-count">0</span></div>
+        <!-- STAR KPI DASHBOARD (SPENDABLE vs YEARLY ACCUMULATED) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            <!-- 1. SPENDABLE BALANCE (WALLET) -->
+            <div class="bg-gradient-to-r from-amber-400 to-amber-500 rounded-3xl p-5 text-white shadow-md flex justify-between items-center">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-amber-100">Spendable Balance (Wallet)</p>
+                    <div class="text-3xl font-black mt-1 flex items-center gap-2">
+                        ⭐ <span id="spendable-stars-count">0</span>
+                    </div>
+                    <p class="text-[11px] text-amber-100/90 font-medium mt-1">Available for Reward Shop</p>
+                </div>
+                <span class="text-4xl">🛍️</span>
             </div>
-            <span class="text-5xl">🏆</span>
+
+            <!-- 2. YEAR-END ACCUMULATED TOTAL (ANNUAL HONORS) -->
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-3xl p-5 text-white shadow-md flex justify-between items-center">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-indigo-200">Yearly Total Earned</p>
+                    <div class="text-3xl font-black mt-1 flex items-center gap-2">
+                        🏆 <span id="yearly-total-stars-count">0</span>
+                    </div>
+                    <p class="text-[11px] text-indigo-200/90 font-medium mt-1">Annual Best Student Honor</p>
+                </div>
+                <span class="text-4xl">👑</span>
+            </div>
+
         </div>
 
-        <!-- 💌 PARENT ENCOURAGEMENT CARD -->
+        <!-- 💌 ENVELOPE PARENT ENCOURAGEMENT CARD -->
         <div class="bg-gradient-to-r from-rose-50 to-amber-50 border border-rose-200/80 rounded-3xl p-6 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
                 <h2 class="font-bold text-slate-900 text-base flex items-center gap-2">
@@ -117,9 +170,25 @@
                 <span class="text-xs text-rose-500 font-bold flex items-center gap-1">❤️ Family Support</span>
             </div>
 
-            <div id="parent-messages-container" class="space-y-2">
-                <!-- Messages populate here dynamically -->
+            <div id="parent-messages-container" class="space-y-3">
+                <!-- Envelope messages populate here dynamically -->
             </div>
+        </div>
+
+        <!-- 🔔 NEW POINTS POPUP NOTIFICATION (PLACED IN FRONT OF THE FOUR STARS) -->
+        <div id="new-points-toast" class="bg-slate-900 text-white rounded-2xl p-4 shadow-xl border border-amber-400/40 flex items-center justify-between gap-4 w-full hidden animate-bounce">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center text-xl animate-pulse">
+                    ⭐
+                </div>
+                <div>
+                    <h4 class="font-black text-sm text-amber-300">You Gained New Points! 🎉</h4>
+                    <p class="text-xs text-slate-300">Click the icon to view your new star awards.</p>
+                </div>
+            </div>
+            <button onclick="openNewPointsModal()" class="bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs px-3.5 py-2.5 rounded-xl shadow hover:scale-105 transition flex items-center gap-1.5 whitespace-nowrap">
+                <span>⭐</span> View Points
+            </button>
         </div>
 
         <!-- 🌟 THE FOUR STAR DOMAINS SECTION -->
@@ -128,48 +197,64 @@
                 <h2 class="font-bold text-slate-900 text-base flex items-center gap-2">
                     <span>🌟</span> My Growth Star Domains
                 </h2>
-                <span class="text-xs text-slate-400 font-medium">4 Core Pillars</span>
+                <span class="text-xs text-slate-400 font-medium">Click stars for cute surprises! ✨</span>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 
-                <!-- Academic Domain -->
-                <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 text-center space-y-2 shadow-sm flex flex-col items-center justify-between">
-                    <div id="card-star-academic" class="w-12 h-12 mx-auto flex items-center justify-center"></div>
+                <!-- Academic Domain - Hugo -->
+                <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 text-center space-y-2 shadow-sm flex flex-col items-center justify-between hover:bg-amber-100/50 transition">
+                    <div id="card-star-academic" class="w-14 h-14 mx-auto flex items-center justify-center"></div>
                     <div>
-                        <div class="text-xs font-bold text-amber-900">Academic</div>
-                        <div class="text-xl font-black text-amber-600" id="domain-academic-count">0</div>
-                        <div class="text-[10px] text-amber-700 font-semibold">Stars Earned</div>
+                        <div class="text-sm font-black text-amber-950">Hugo</div>
+                        <div class="text-xs font-bold text-amber-800">Academic</div>
+                        <div class="text-xl font-black text-amber-600 mt-1" id="domain-academic-yearly">0</div>
+                        <div class="text-[10px] text-amber-700 font-bold uppercase tracking-tight">Yearly Earned</div>
+                        <div class="text-[11px] text-amber-900 font-semibold mt-1 border-t border-amber-200/80 pt-1">
+                            Balance: <span id="domain-academic-spendable" class="font-black">0</span> ⭐
+                        </div>
                     </div>
                 </div>
 
-                <!-- Moral Domain -->
-                <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-4 text-center space-y-2 shadow-sm flex flex-col items-center justify-between">
-                    <div id="card-star-moral" class="w-12 h-12 mx-auto flex items-center justify-center"></div>
+                <!-- Moral Domain - Mila -->
+                <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-4 text-center space-y-2 shadow-sm flex flex-col items-center justify-between hover:bg-emerald-100/50 transition">
+                    <div id="card-star-moral" class="w-14 h-14 mx-auto flex items-center justify-center"></div>
                     <div>
-                        <div class="text-xs font-bold text-emerald-900">Moral</div>
-                        <div class="text-xl font-black text-emerald-600" id="domain-moral-count">0</div>
-                        <div class="text-[10px] text-emerald-700 font-semibold">Stars Earned</div>
+                        <div class="text-sm font-black text-emerald-950">Mila</div>
+                        <div class="text-xs font-bold text-emerald-800">Moral</div>
+                        <div class="text-xl font-black text-emerald-600 mt-1" id="domain-moral-yearly">0</div>
+                        <div class="text-[10px] text-emerald-700 font-bold uppercase tracking-tight">Yearly Earned</div>
+                        <div class="text-[11px] text-emerald-900 font-semibold mt-1 border-t border-emerald-200/80 pt-1">
+                            Balance: <span id="domain-moral-spendable" class="font-black">0</span> ⭐
+                        </div>
                     </div>
                 </div>
 
-                <!-- Spiritual Domain -->
-                <div class="bg-purple-50 border border-purple-200/80 rounded-2xl p-4 text-center space-y-2 shadow-sm flex flex-col items-center justify-between">
-                    <div id="card-star-spiritual" class="w-12 h-12 mx-auto flex items-center justify-center"></div>
+                <!-- Spiritual Domain - Grace -->
+                <div class="bg-purple-50 border border-purple-200/80 rounded-2xl p-4 text-center space-y-2 shadow-sm flex flex-col items-center justify-between hover:bg-purple-100/50 transition">
+                    <div id="card-star-spiritual" class="w-14 h-14 mx-auto flex items-center justify-center"></div>
                     <div>
-                        <div class="text-xs font-bold text-purple-900">Spiritual</div>
-                        <div class="text-xl font-black text-purple-600" id="domain-spiritual-count">0</div>
-                        <div class="text-[10px] text-purple-700 font-semibold">Stars Earned</div>
+                        <div class="text-sm font-black text-purple-950">Grace</div>
+                        <div class="text-xs font-bold text-purple-800">Spiritual</div>
+                        <div class="text-xl font-black text-purple-600 mt-1" id="domain-spiritual-yearly">0</div>
+                        <div class="text-[10px] text-purple-700 font-bold uppercase tracking-tight">Yearly Earned</div>
+                        <div class="text-[11px] text-purple-900 font-semibold mt-1 border-t border-purple-200/80 pt-1">
+                            Balance: <span id="domain-spiritual-spendable" class="font-black">0</span> ⭐
+                        </div>
                     </div>
                 </div>
 
-                <!-- Talent Domain -->
-                <div class="bg-rose-50 border border-rose-200/80 rounded-2xl p-4 text-center space-y-2 shadow-sm flex flex-col items-center justify-between">
-                    <div id="card-star-talent" class="w-12 h-12 mx-auto flex items-center justify-center"></div>
+                <!-- Talent Domain - Twinkle -->
+                <div class="bg-rose-50 border border-rose-200/80 rounded-2xl p-4 text-center space-y-2 shadow-sm flex flex-col items-center justify-between hover:bg-rose-100/50 transition">
+                    <div id="card-star-talent" class="w-14 h-14 mx-auto flex items-center justify-center"></div>
                     <div>
-                        <div class="text-xs font-bold text-rose-900">Talent</div>
-                        <div class="text-xl font-black text-rose-600" id="domain-talent-count">0</div>
-                        <div class="text-[10px] text-rose-700 font-semibold">Stars Earned</div>
+                        <div class="text-sm font-black text-rose-950">Twinkle</div>
+                        <div class="text-xs font-bold text-rose-800">Talent</div>
+                        <div class="text-xl font-black text-rose-600 mt-1" id="domain-talent-yearly">0</div>
+                        <div class="text-[10px] text-rose-700 font-bold uppercase tracking-tight">Yearly Earned</div>
+                        <div class="text-[11px] text-rose-900 font-semibold mt-1 border-t border-rose-200/80 pt-1">
+                            Balance: <span id="domain-talent-spendable" class="font-black">0</span> ⭐
+                        </div>
                     </div>
                 </div>
 
@@ -184,15 +269,55 @@
     </div>
 
     <script>
-        // -------------------------------------------------------------
-        // 🖼️ CUSTOM STAR IMAGES CONFIGURATION
-        // Enter the relative path or URL of your prepared star images below!
-        // -------------------------------------------------------------
+        function initStudentPortal() {
+            renderDomainCardStars();
+
+            const savedStudentSession = localStorage.getItem('ktls_current_student');
+            if (savedStudentSession) {
+                try {
+                    const savedStudent = JSON.parse(savedStudentSession);
+                    const students = getStudentRoster();
+                    const matchedStudent = students.find(s => s.id === savedStudent.id);
+
+                    if (matchedStudent) {
+                        loadStudentProfile(matchedStudent.id);
+                    } else {
+                        loadStudentProfile(savedStudent.id);
+                    }
+                    return;
+                } catch (e) {
+                    console.error("Failed to restore saved student session:", e);
+                }
+            }
+
+            // Fallback if no logged-in session exists
+            const defaultStudents = getStudentRoster();
+            if (defaultStudents.length > 0) {
+                loadStudentProfile(defaultStudents[0].id);
+            }
+        }
+
+        window.addEventListener('storage', (event) => {
+            if (event.key === 'ktls_rewards_db') {
+                renderShop();
+            }
+            if (event.key === 'ktls_parent_encouragements' && currentStudent) {
+                loadParentEncouragements(currentStudent);
+            }
+            if ((event.key === 'ktls_student_roster' || event.key === 'ktls_current_student') && currentStudent) {
+                const updatedRoster = getStudentRoster();
+                const updatedStudent = updatedRoster.find(s => s.id === currentStudent.id);
+                if (updatedStudent) {
+                    loadStudentProfile(updatedStudent.id);
+                }
+            }
+        });
+
         const CUSTOM_STAR_IMAGES = {
-            academic:  'images/star-academic.png',   // Replace with your file path/URL
-            moral:     'images/star-moral.png',      // Replace with your file path/URL
-            spiritual: 'images/star-spiritual.png',  // Replace with your file path/URL
-            talent:    'images/star-talent.png'      // Replace with your file path/URL
+            academic:  'images/star-academic.png',
+            moral:     'images/star-moral.png',
+            spiritual: 'images/star-spiritual.png',
+            talent:    'images/star-talent.png'
         };
 
         let currentStudent = null;
@@ -200,7 +325,6 @@
         let celebrationIndex = 0;
         let audioCtx = null;
 
-        // Fallback Vector SVGs if custom image file is not found or fails
         function makeSvgDataUri(svgContent) {
             return `data:image/svg+xml;utf8,${encodeURIComponent(svgContent)}`;
         }
@@ -212,12 +336,10 @@
             talent: makeSvgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="gT" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fecdd3"/><stop offset="50%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#be123c"/></linearGradient></defs><path d="M50 5 L63 35 L95 38 L71 60 L78 92 L50 75 L22 92 L29 60 L5 38 L37 35 Z" fill="url(#gT)" stroke="#881337" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="48" r="12" fill="#ffffff" opacity="0.9"/><text x="50" y="53" font-size="14" font-weight="bold" text-anchor="middle" fill="#9f1239">🎨</text></svg>`)
         };
 
-        // Helper to retrieve star image URL (Custom image first, fallback if omitted)
         function getStarImg(domain) {
             return CUSTOM_STAR_IMAGES[domain] || fallbackSvgs[domain];
         }
 
-        // 📊 DEFAULT ROSTER
         const defaultRoster = [
             { id: 'S2001', name: 'Alex Chan', class: '4A', stars: 120 },
             { id: 'S2002', name: 'Bella Wong', class: '4A', stars: 135 },
@@ -227,10 +349,9 @@
             { id: 'S3001', name: 'Daniel Yeung', class: '4C', stars: 108 }
         ];
 
-        // Domain Style & Configuration Map
         const domainConfigs = {
             academic: {
-                title: "Academic Star",
+                title: "Hugo (Academic Achievement)",
                 bgGlow: "bg-amber-100",
                 textColor: "text-amber-600",
                 badgeBg: "bg-amber-100 text-amber-800",
@@ -239,7 +360,7 @@
                 notes: [523.25, 659.25, 783.99, 1046.50]
             },
             moral: {
-                title: "Moral Star",
+                title: "Mila (Moral Growth)",
                 bgGlow: "bg-emerald-100",
                 textColor: "text-emerald-600",
                 badgeBg: "bg-emerald-100 text-emerald-800",
@@ -248,7 +369,7 @@
                 notes: [440.00, 554.37, 659.25]
             },
             spiritual: {
-                title: "Spiritual Star",
+                title: "Grace (Spiritual Growth)",
                 bgGlow: "bg-purple-100",
                 textColor: "text-purple-600",
                 badgeBg: "bg-purple-100 text-purple-800",
@@ -257,7 +378,7 @@
                 notes: [329.63, 493.88, 659.25, 987.77]
             },
             talent: {
-                title: "Talent Star",
+                title: "Twinkle (Talent Development)",
                 bgGlow: "bg-rose-100",
                 textColor: "text-rose-600",
                 badgeBg: "bg-rose-100 text-rose-800",
@@ -267,16 +388,103 @@
             }
         };
 
-        // RENDER DOMAIN CARDS USING CUSTOM STAR IMAGES
+        // Initialize Student Object with Dual Tracking (Spendable vs Yearly Cumulative)
+        function formatStudentData(student) {
+            const baseStars = student.stars || 120;
+
+            // Spendable Domain Balances
+            if (!student.spendableDomainStars) {
+                student.spendableDomainStars = {
+                    academic: Math.floor(baseStars * 0.35),
+                    moral: Math.floor(baseStars * 0.25),
+                    spiritual: Math.floor(baseStars * 0.20),
+                    talent: baseStars - (Math.floor(baseStars * 0.35) + Math.floor(baseStars * 0.25) + Math.floor(baseStars * 0.20))
+                };
+            }
+
+            // Total Spendable Wallet Balance
+            if (student.spendableStars === undefined) {
+                student.spendableStars = Object.values(student.spendableDomainStars).reduce((a, b) => a + b, 0);
+            }
+
+            // Yearly Accumulated Earned Balances (Per Domain for Top Student Awards)
+            if (!student.yearlyDomainStars) {
+                student.yearlyDomainStars = { ...student.spendableDomainStars };
+            }
+
+            // Yearly Total Earned across all domains (for Top Overall Student Award)
+            if (student.yearlyTotalStars === undefined) {
+                student.yearlyTotalStars = Object.values(student.yearlyDomainStars).reduce((a, b) => a + b, 0);
+            }
+
+            return student;
+        }
+
+        function saveStudentData(student) {
+            currentStudent = student;
+            localStorage.setItem('ktls_current_student', JSON.stringify(student));
+
+            const roster = getStudentRoster();
+            const idx = roster.findIndex(s => s.id === student.id);
+            if (idx !== -1) {
+                roster[idx] = student;
+                localStorage.setItem('ktls_student_roster', JSON.stringify(roster));
+            }
+        }
+
         function renderDomainCardStars() {
+            const floatClasses = {
+                academic:  'star-float-academic',
+                moral:     'star-float-moral',
+                spiritual: 'star-float-spiritual',
+                talent:    'star-float-talent'
+            };
+
             ['academic', 'moral', 'spiritual', 'talent'].forEach(domain => {
                 const el = document.getElementById(`card-star-${domain}`);
                 if (el) {
                     const imgSrc = getStarImg(domain);
                     const fallback = fallbackSvgs[domain];
-                    el.innerHTML = `<img src="${imgSrc}" onerror="this.onerror=null;this.src='${fallback}';" class="w-12 h-12 object-contain" alt="${domain} Star">`;
+                    const floatClass = floatClasses[domain];
+
+                    el.innerHTML = `
+                        <div class="relative group" onclick="triggerCuteStarAction('${domain}', this)">
+                            <img src="${imgSrc}" onerror="this.onerror=null;this.src='${fallback}';" 
+                                 class="w-12 h-12 object-contain cute-star-img ${floatClass} cute-star-interactive transition-all duration-300" 
+                                 alt="${domain} Star" title="Click me for a surprise! ✨">
+                            <span class="absolute -top-2 -right-1 text-xs opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none animate-bounce">✨</span>
+                        </div>
+                    `;
                 }
             });
+        }
+
+        function triggerCuteStarAction(domainKey, wrapperEl) {
+            const starImg = wrapperEl.querySelector('.cute-star-img');
+            if (!starImg) return;
+
+            playDomainAudio(domainKey);
+
+            starImg.classList.remove('animate-cute-action');
+            void starImg.offsetWidth; 
+            starImg.classList.add('animate-cute-action');
+
+            if (typeof confetti === 'function') {
+                const rect = starImg.getBoundingClientRect();
+                const x = (rect.left + rect.width / 2) / window.innerWidth;
+                const y = (rect.top + rect.height / 2) / window.innerHeight;
+
+                const config = domainConfigs[domainKey] || domainConfigs.academic;
+                confetti({
+                    particleCount: 22,
+                    spread: 45,
+                    origin: { x: x, y: y },
+                    colors: config.confettiColors,
+                    ticks: 90,
+                    gravity: 0.85,
+                    scalar: 0.65
+                });
+            }
         }
 
         function playDomainAudio(domainKey) {
@@ -332,63 +540,57 @@
             return defaultRoster;
         }
 
-        function loadClassDropdown() {
-            const students = getStudentRoster();
-            const uniqueClasses = [...new Set(students.map(s => s.class))].filter(Boolean).sort();
-            
-            const classSelect = document.getElementById('class-select');
-            classSelect.innerHTML = uniqueClasses.map(c => `<option value="${c}">Class ${c}</option>`).join('');
-
-            renderDomainCardStars();
-
-            if (uniqueClasses.length > 0) {
-                classSelect.value = uniqueClasses[0];
-                handleClassChange();
-            }
-        }
-
-        function handleClassChange() {
-            const selectedClass = document.getElementById('class-select').value;
-            const studentSelect = document.getElementById('student-select');
-            
-            const students = getStudentRoster();
-            const classStudents = students.filter(s => s.class === selectedClass);
-
-            studentSelect.innerHTML = classStudents.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-
-            if (classStudents.length > 0) {
-                loadStudentProfile(classStudents[0].id);
-            }
-        }
-
-        function handleStudentSelectChange() {
-            const selectedId = document.getElementById('student-select').value;
-            if (selectedId) {
-                loadStudentProfile(selectedId);
-            }
-        }
-
         function loadStudentProfile(studentId) {
             const students = getStudentRoster();
-            const student = students.find(s => s.id === studentId);
+            let student = students.find(s => s.id === studentId);
 
             if (student) {
+                student = formatStudentData(student);
                 currentStudent = student;
 
-                document.getElementById('student-name-display').innerText = student.name;
-                document.getElementById('student-class-display').innerText = `Class ${student.class}`;
-                document.getElementById('student-stars-count').innerText = student.stars;
-
-                updateDomainBreakdown(student.stars);
+                const nameDisplay = document.getElementById('student-name-display');
+                if (nameDisplay) nameDisplay.innerText = student.name;
+                
+                updateUIElements();
                 renderShop();
                 loadParentEncouragements(student);
                 checkAndTriggerCelebrations(student.id);
             }
         }
 
+        function updateUIElements() {
+            if (!currentStudent) return;
+
+            // Spendable vs Yearly Totals
+            document.getElementById('spendable-stars-count').innerText = currentStudent.spendableStars;
+            document.getElementById('yearly-total-stars-count').innerText = currentStudent.yearlyTotalStars;
+
+            // Yearly Domain Cumulative Totals (for awards)
+            document.getElementById('domain-academic-yearly').innerText = currentStudent.yearlyDomainStars.academic || 0;
+            document.getElementById('domain-moral-yearly').innerText = currentStudent.yearlyDomainStars.moral || 0;
+            document.getElementById('domain-spiritual-yearly').innerText = currentStudent.yearlyDomainStars.spiritual || 0;
+            document.getElementById('domain-talent-yearly').innerText = currentStudent.yearlyDomainStars.talent || 0;
+
+            // Domain Spendable Balances
+            document.getElementById('domain-academic-spendable').innerText = currentStudent.spendableDomainStars.academic || 0;
+            document.getElementById('domain-moral-spendable').innerText = currentStudent.spendableDomainStars.moral || 0;
+            document.getElementById('domain-spiritual-spendable').innerText = currentStudent.spendableDomainStars.spiritual || 0;
+            document.getElementById('domain-talent-spendable').innerText = currentStudent.spendableDomainStars.talent || 0;
+        }
+
+        // 💌 LOAD PARENT MESSAGES
         function loadParentEncouragements(student) {
-            const encouragements = JSON.parse(localStorage.getItem('ktls_parent_encouragements')) || [];
+            const storedMsgs = JSON.parse(localStorage.getItem('ktls_parent_encouragements'));
             const container = document.getElementById('parent-messages-container');
+
+            const encouragements = storedMsgs && storedMsgs.length > 0 ? storedMsgs : [
+                {
+                    childName: student.name,
+                    parentName: 'Mom & Dad',
+                    message: 'We are so proud of your hard work in school! Keep reaching for the stars! ✨',
+                    timestamp: '2026-07-29 18:30'
+                }
+            ];
 
             const myMessages = encouragements.filter(msg => 
                 msg.childName.includes(student.name) || student.name.includes(msg.childName.split(' ')[0])
@@ -403,15 +605,78 @@
                 return;
             }
 
-            container.innerHTML = myMessages.map(msg => `
-                <div class="bg-white rounded-2xl p-4 border border-rose-100 shadow-sm space-y-1">
-                    <div class="flex justify-between items-center text-[11px] text-slate-400">
-                        <span class="font-bold text-rose-600">From ${msg.parentName || 'Parent'}</span>
-                        <span class="font-medium">${msg.timestamp}</span>
+            container.innerHTML = myMessages.map((msg, idx) => `
+                <div id="envelope-card-${idx}" class="relative bg-gradient-to-br from-rose-100 via-amber-50 to-rose-50 border-2 border-rose-300/80 rounded-3xl p-5 shadow-md hover:shadow-lg transition-all duration-300">
+                    
+                    <div id="envelope-closed-${idx}" class="space-y-3 text-center py-2 cursor-pointer group" onclick="toggleParentEnvelope(${idx})">
+                        <div class="relative inline-block">
+                            <div class="w-16 h-16 mx-auto bg-rose-500 text-white rounded-2xl flex items-center justify-center text-3xl shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-transform">
+                                ✉️
+                            </div>
+                            <span class="absolute -top-1 -right-1 flex h-4 w-4">
+                              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                              <span class="relative inline-flex rounded-full h-4 w-4 bg-rose-600 border-2 border-white"></span>
+                            </span>
+                        </div>
+
+                        <div>
+                            <h4 class="font-black text-slate-900 text-sm flex items-center justify-center gap-1.5">
+                                💌 New Message Waiting to be Opened!
+                            </h4>
+                            <p class="text-xs font-medium text-slate-600 mt-1">
+                                You received a note from <span class="font-extrabold text-rose-600">${msg.parentName || 'Parent'}</span>!
+                            </p>
+                            <p class="text-[11px] font-semibold text-rose-500/90 mt-1 flex items-center justify-center gap-1">
+                                🕒 Sent on: <span class="font-bold text-slate-700">${msg.timestamp || 'Just now'}</span>
+                            </p>
+                        </div>
+
+                        <button class="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2 rounded-xl shadow group-hover:scale-105 transition">
+                            <span>🔓 Tap to Open Envelope</span>
+                        </button>
                     </div>
-                    <p class="text-xs font-semibold text-slate-800 leading-relaxed">"${msg.message}"</p>
+
+                    <div id="envelope-opened-${idx}" class="hidden space-y-3 bg-white/95 backdrop-blur-sm rounded-2xl p-4 border border-rose-200 shadow-inner animate-pop-bounce">
+                        <div class="flex items-center justify-between border-b pb-2.5 border-rose-100">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl">💌</span>
+                                <div>
+                                    <span class="text-xs font-black text-rose-600 block">From: ${msg.parentName || 'Parent'}</span>
+                                    <span class="text-[10px] font-bold text-slate-400 flex items-center gap-1">
+                                        🕒 Sent: ${msg.timestamp || 'Just now'}
+                                    </span>
+                                </div>
+                            </div>
+                            <button onclick="toggleParentEnvelope(${idx})" class="text-slate-400 hover:text-rose-600 text-xs font-bold bg-slate-100 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition">
+                                Close Envelope ✉️
+                            </button>
+                        </div>
+
+                        <div class="py-2 px-1">
+                            <p class="text-xs font-semibold text-slate-800 leading-relaxed italic bg-rose-50/60 p-3.5 rounded-xl border border-rose-100">
+                                "${msg.message}"
+                            </p>
+                        </div>
+
+                        <div class="text-right">
+                            <span class="text-[10px] font-extrabold text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200/80">
+                                ❤️ Sent with lots of love
+                            </span>
+                        </div>
+                    </div>
+
                 </div>
             `).join('');
+        }
+
+        function toggleParentEnvelope(idx) {
+            const closedView = document.getElementById(`envelope-closed-${idx}`);
+            const openedView = document.getElementById(`envelope-opened-${idx}`);
+
+            if (closedView && openedView) {
+                closedView.classList.toggle('hidden');
+                openedView.classList.toggle('hidden');
+            }
         }
 
         function checkAndTriggerCelebrations(studentId) {
@@ -431,8 +696,19 @@
             if (pendingAwards && pendingAwards.length > 0) {
                 celebrationQueue = pendingAwards;
                 celebrationIndex = 0;
-                displayCelebrationModal();
+                showNewPointsNotification();
             }
+        }
+
+        function showNewPointsNotification() {
+            const toast = document.getElementById('new-points-toast');
+            if (toast) toast.classList.remove('hidden');
+        }
+
+        function openNewPointsModal() {
+            const toast = document.getElementById('new-points-toast');
+            if (toast) toast.classList.add('hidden');
+            displayCelebrationModal();
         }
 
         function displayCelebrationModal() {
@@ -441,18 +717,17 @@
                     localStorage.removeItem(`ktls_pending_awards_${currentStudent.id}`);
                 }
                 document.getElementById('celebration-modal').classList.add('hidden');
+                document.getElementById('new-points-toast').classList.add('hidden');
                 return;
             }
 
             const currentAward = celebrationQueue[celebrationIndex];
             const config = domainConfigs[currentAward.domain] || domainConfigs.academic;
 
-            // Step Badge
             const stepBadge = document.getElementById('celeb-step-badge');
             stepBadge.innerText = `Award ${celebrationIndex + 1} of ${celebrationQueue.length}`;
             stepBadge.className = `text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${config.badgeBg}`;
 
-            // Update Domain Star Image from CUSTOM_STAR_IMAGES
             const domainImg = document.getElementById('celeb-domain-img');
             const targetDomain = currentAward.domain;
             domainImg.src = getStarImg(targetDomain);
@@ -461,12 +736,10 @@
                 this.src = fallbackSvgs[targetDomain];
             };
             
-            // Re-trigger star pop-spin CSS animation
             domainImg.classList.remove('animate-star-pop');
             void domainImg.offsetWidth; 
             domainImg.classList.add('animate-star-pop');
 
-            // Icon background glow update
             const iconGlow = document.getElementById('celeb-icon-glow');
             iconGlow.className = `w-28 h-28 rounded-full flex items-center justify-center animate-pulse-glow ${config.bgGlow}`;
 
@@ -481,7 +754,6 @@
             btn.className = `w-full text-white font-bold text-xs py-3.5 rounded-xl shadow-lg transition-all transform active:scale-95 ${config.btnBg}`;
             btn.innerText = (celebrationIndex === celebrationQueue.length - 1) ? "Claim All Stars 🎉" : "Next Award →";
 
-            // Card entrance animation
             const modal = document.getElementById('celebration-modal');
             const card = document.getElementById('celebration-card');
             
@@ -490,7 +762,6 @@
             void card.offsetWidth; 
             card.classList.add('animate-pop-bounce');
 
-            // Sound + Fireworks
             playDomainAudio(targetDomain);
 
             if (typeof confetti === 'function') {
@@ -503,28 +774,26 @@
             }
         }
 
+        // CLAIMING NEW STARS: INCREASES BOTH SPENDABLE & YEARLY TOTALS!
         function nextCelebrationAward() {
             if (currentStudent && celebrationQueue[celebrationIndex]) {
                 const award = celebrationQueue[celebrationIndex];
-                currentStudent.stars += award.points;
-                document.getElementById('student-stars-count').innerText = currentStudent.stars;
-                updateDomainBreakdown(currentStudent.stars);
+                const dKey = award.domain;
+
+                // 1. Add to Spendable Wallet
+                currentStudent.spendableDomainStars[dKey] = (currentStudent.spendableDomainStars[dKey] || 0) + award.points;
+                currentStudent.spendableStars = Object.values(currentStudent.spendableDomainStars).reduce((a, b) => a + b, 0);
+
+                // 2. Add to Cumulative Yearly Total (for End-of-Year Honors)
+                currentStudent.yearlyDomainStars[dKey] = (currentStudent.yearlyDomainStars[dKey] || 0) + award.points;
+                currentStudent.yearlyTotalStars = Object.values(currentStudent.yearlyDomainStars).reduce((a, b) => a + b, 0);
+
+                saveStudentData(currentStudent);
+                updateUIElements();
             }
 
             celebrationIndex++;
             displayCelebrationModal();
-        }
-
-        function updateDomainBreakdown(totalStars) {
-            const academic = Math.floor(totalStars * 0.35);
-            const moral = Math.floor(totalStars * 0.25);
-            const spiritual = Math.floor(totalStars * 0.20);
-            const talent = totalStars - (academic + moral + spiritual);
-
-            document.getElementById('domain-academic-count').innerText = academic;
-            document.getElementById('domain-moral-count').innerText = moral;
-            document.getElementById('domain-spiritual-count').innerText = spiritual;
-            document.getElementById('domain-talent-count').innerText = talent;
         }
 
         function renderShop() {
@@ -549,28 +818,49 @@
             `).join('');
         }
 
+        // REDEEMING REWARDS: DEDUCTS ONLY FROM SPENDABLE WALLET (YEARLY TOTAL REMAINS UNTOUCHED)
         function requestRedeem(itemTitle, cost) {
             if (!currentStudent) return;
 
-            if (currentStudent.stars < cost) {
-                alert(`❌ You need ${cost} stars to redeem this item. You currently have ${currentStudent.stars} stars.`);
+            if (currentStudent.spendableStars < cost) {
+                alert(`❌ You need ${cost} spendable stars to redeem this item. Your spendable balance is currently ${currentStudent.spendableStars} stars.`);
                 return;
             }
+
+            // Deduct from Spendable Balance
+            currentStudent.spendableStars -= cost;
+
+            // Proportionally deduct spendable domain balances
+            let remainingCost = cost;
+            const keys = ['academic', 'moral', 'spiritual', 'talent'];
+            for (let key of keys) {
+                if (remainingCost <= 0) break;
+                if (currentStudent.spendableDomainStars[key] > 0) {
+                    const deduct = Math.min(currentStudent.spendableDomainStars[key], remainingCost);
+                    currentStudent.spendableDomainStars[key] -= deduct;
+                    remainingCost -= deduct;
+                }
+            }
+
+            saveStudentData(currentStudent);
+            updateUIElements();
 
             const redemptions = JSON.parse(localStorage.getItem('ktls_redemptions_db')) || [];
             redemptions.push({
                 id: "req_" + Date.now(),
-                student: `${currentStudent.name} (Class ${currentStudent.class})`,
+                student: currentStudent.name,
+                studentId: currentStudent.id,
                 item: itemTitle,
                 cost: cost,
-                time: "Just now",
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                 status: "pending"
             });
             localStorage.setItem('ktls_redemptions_db', JSON.stringify(redemptions));
-            alert("🎉 Redemption request sent to teachers for approval!");
+            
+            alert(`🎉 Redemption request sent to teachers!\n\n• Spendable Balance Left: ${currentStudent.spendableStars} ⭐\n• Yearly Total Total Earned: ${currentStudent.yearlyTotalStars} ⭐ (Unchanged!)`);
         }
 
-        document.addEventListener('DOMContentLoaded', loadClassDropdown);
+        document.addEventListener('DOMContentLoaded', initStudentPortal);
     </script>
 </body>
 </html>

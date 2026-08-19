@@ -30,7 +30,7 @@
                     <a href="index.html" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 rounded-xl transition text-center flex items-center justify-center">
                         Back to Home
                     </a>
-                    <button type="submit" class="w-1/2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-3 rounded-xl shadow transition">
+                    <button type="submit" class="w-1/2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-3 rounded-xl shadow transition cursor-pointer">
                         Unlock
                     </button>
                 </div>
@@ -55,19 +55,20 @@
 
             <!-- Tabs Navigation -->
             <div class="flex flex-wrap justify-center bg-slate-800/80 p-1.5 rounded-2xl gap-1 text-xs font-bold">
-                <button id="tab-btn-analytics" onclick="switchTab('analytics')" class="px-3.5 py-2 rounded-xl text-white bg-slate-900 shadow transition">📊 Analytics</button>
-                <button id="tab-btn-roster" onclick="switchTab('roster')" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-white transition">👥 Rosters & Passwords</button>
-                <button id="tab-btn-csv" onclick="switchTab('csv')" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-white transition">📁 CSV Importer</button>
-                <button id="tab-btn-shop" onclick="switchTab('shop')" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-white transition">🎁 Reward Shop</button>
-                <button id="tab-btn-rules" onclick="switchTab('rules')" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-white transition">⭐ Domains & Settings</button>
+                <button id="tab-btn-analytics" onclick="switchTab('analytics')" class="px-3.5 py-2 rounded-xl text-white bg-slate-900 shadow transition cursor-pointer">📊 Analytics</button>
+                <button id="tab-btn-roster" onclick="switchTab('roster')" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-white transition cursor-pointer">👥 Rosters & Passwords</button>
+                <button id="tab-btn-csv" onclick="switchTab('csv')" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-white transition cursor-pointer">📁 CSV Importer</button>
+                <button id="tab-btn-shop" onclick="switchTab('shop')" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-white transition cursor-pointer">🎁 Reward Shop</button>
+                <button id="tab-btn-approval" onclick="switchTab('approval')" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-white transition cursor-pointer">📜 Approval Log</button>
+                <button id="tab-btn-rules" onclick="switchTab('rules')" class="px-3.5 py-2 rounded-xl text-slate-400 hover:text-white transition cursor-pointer">⭐ Domains & Settings</button>
             </div>
 
             <div class="flex items-center gap-2">
-                <button onclick="changeAdminPassword()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-bold transition">
-                    🔑 Changing admin password
+                <button onclick="changeAdminPassword()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+                    🔑 Change Admin Password
                 </button>
-                <button onclick="lockAdminConsole()" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition">
-                    🔒 Hide screen
+                <button onclick="lockAdminConsole()" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+                    🔒 Lock Screen
                 </button>
             </div>
         </header>
@@ -76,31 +77,51 @@
         <div id="tab-section-analytics" class="space-y-6">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
-                    <div class="text-[11px] font-bold text-gray-400 uppercase">Total Stars Awarded</div>
-                    <div class="text-3xl font-black text-amber-500 mt-1 flex items-center gap-1">⭐ <span id="kpi-total-stars">2,480</span></div>
+                    <div class="text-[11px] font-bold text-gray-400 uppercase">Yearly Stars Earned</div>
+                    <div class="text-3xl font-black text-amber-500 mt-1 flex items-center gap-1">⭐ <span id="kpi-total-stars">0</span></div>
                 </div>
                 <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
                     <div class="text-[11px] font-bold text-gray-400 uppercase">Active Accounts</div>
-                    <div class="text-3xl font-black text-slate-800 mt-1" id="kpi-active-users">5</div>
+                    <div class="text-3xl font-black text-slate-800 mt-1" id="kpi-active-users">0</div>
                 </div>
                 <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
                     <div class="text-[11px] font-bold text-gray-400 uppercase">Top Growth Domain</div>
-                    <div class="text-xl font-black text-indigo-600 mt-1 truncate">📖 Academic</div>
+                    <div class="text-xl font-black text-indigo-600 mt-1 truncate" id="kpi-top-domain">📖 Academic</div>
                 </div>
                 <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
-                    <div class="text-[11px] font-bold text-gray-400 uppercase">Pending Redemptions</div>
-                    <div class="text-3xl font-black text-rose-500 mt-1" id="kpi-pending-count">1</div>
+                    <div class="text-[11px] font-bold text-gray-400 uppercase">Pending Approvals</div>
+                    <div class="text-3xl font-black text-rose-500 mt-1" id="kpi-pending-count">0</div>
                 </div>
             </div>
 
+            <!-- 🏆 YEAR-END HONORS LEADERBOARD -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                    <div>
+                        <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                            <span>🏆</span> Year-End Honor Champions (Cumulative Stars)
+                        </h2>
+                        <p class="text-xs text-gray-500">Track current leaders based on total yearly stars earned across the 4 domains.</p>
+                    </div>
+                    <span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-2.5 py-1 rounded-full border border-amber-200">
+                        Live Standings
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="honors-champions-grid">
+                    <!-- Dynamic Champion Cards render here -->
+                </div>
+            </div>
+
+            <!-- 📊 CHARTS SECTION -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
                     <h2 class="font-bold text-slate-800 text-sm">🎯 Domain Points Breakdown</h2>
-                    <div class="h-64 flex items-center justify-center"><canvas id="domainChart"></canvas></div>
+                    <div class="relative w-full h-64"><canvas id="domainChart"></canvas></div>
                 </div>
                 <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
                     <h2 class="font-bold text-slate-800 text-sm">🏆 Class Performance</h2>
-                    <div class="h-64 flex items-center justify-center"><canvas id="classChart"></canvas></div>
+                    <div class="relative w-full h-64"><canvas id="classChart"></canvas></div>
                 </div>
             </div>
         </div>
@@ -110,47 +131,59 @@
             <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
                 <h2 class="font-bold text-slate-800 text-base flex items-center gap-2"><span>➕</span> Add Account & Set Password</h2>
                 <form onsubmit="handleCreateUser(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">User / Student ID</label>
-                        <input type="text" id="user-id-input" required placeholder="e.g. S1001" class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50 font-mono">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">Full Name</label>
-                        <input type="text" id="user-fullname" required placeholder="e.g. Alex Chan" class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50">
-                    </div>
+                    <!-- ROLE SELECTION FIRST -->
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">User Role</label>
-                        <select id="user-role" onchange="toggleRoleFields()" required class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50">
+                        <select id="user-role" onchange="toggleRoleFields()" required class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50 font-bold text-slate-800">
                             <option value="student">Student</option>
                             <option value="teacher">Teacher</option>
                             <option value="parent">Parent</option>
                             <option value="admin">Admin</option>
                         </select>
                     </div>
+
+                    <div>
+                        <label id="label-user-id" class="block text-xs font-bold text-gray-700 mb-1">Student ID</label>
+                        <input type="text" id="user-id-input" required placeholder="e.g. S1001" class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50 font-mono">
+                    </div>
+
+                    <!-- NAME FIELD (HIDDEN AUTOMATICALLY FOR PARENT ROLE) -->
+                    <div id="field-user-name">
+                        <label id="label-user-name" class="block text-xs font-bold text-gray-700 mb-1">Student Name</label>
+                        <input type="text" id="user-fullname" required placeholder="e.g. Alex Chan" class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50">
+                    </div>
+
                     <div id="field-class">
                         <label class="block text-xs font-bold text-gray-700 mb-1">Assigned Class</label>
                         <select id="user-class" class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50">
-                            <option value="4A">Class 4A</option>
-                            <option value="4B">Class 4B</option>
-                            <option value="4C">Class 4C</option>
                         </select>
                     </div>
-                    <div id="field-linked-student" class="hidden">
-                        <label class="block text-xs font-bold text-gray-700 mb-1">Link to Student ID</label>
-                        <select id="linked-student-id" class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50"></select>
+
+                    <!-- SEPARATE INPUT FIELDS FOR LINKED STUDENT DETAILS -->
+                    <div id="field-linked-student" class="hidden space-y-4 p-3 bg-indigo-50/50 rounded-2xl border border-indigo-100">
+                        <div>
+                            <label class="block text-xs font-bold text-indigo-900 mb-1">Linked Student ID <span class="text-rose-500">*</span></label>
+                            <input type="text" id="linked-student-id" placeholder="e.g. S1001" class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-indigo-900 mb-1">Linked Student Name <span class="text-rose-500">*</span></label>
+                            <input type="text" id="linked-student-name" placeholder="e.g. Alex Chan" class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-white">
+                        </div>
                     </div>
+
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">Account Password</label>
                         <input type="text" id="user-password" required placeholder="123456" value="123456" class="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-slate-800 bg-slate-50 font-mono">
                     </div>
-                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-3 rounded-xl shadow transition">Create Account</button>
+
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-3 rounded-xl shadow transition cursor-pointer">Create Account</button>
                 </form>
             </div>
 
             <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
                 <div class="flex justify-between items-center border-b border-gray-100 pb-3">
                     <h2 class="font-bold text-slate-800 text-base">Active Accounts & Password Control</h2>
-                    <button onclick="clearAllUsers()" class="text-[11px] font-bold text-rose-600 hover:underline">Reset Demo Accounts</button>
+                    <button onclick="clearAllUsers()" class="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">Reset Demo Accounts</button>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
@@ -160,6 +193,7 @@
                                 <th class="pb-2">Name</th>
                                 <th class="pb-2">Role</th>
                                 <th class="pb-2">Class / Link</th>
+                                <th class="pb-2">Stars (Spend / Yearly)</th>
                                 <th class="pb-2">Password</th>
                                 <th class="pb-2 text-right">Actions</th>
                             </tr>
@@ -177,24 +211,24 @@
                     <h2 class="font-bold text-slate-800 text-base">📁 CSV Bulk Account Importer</h2>
                     <p class="text-xs text-gray-500">Format: StudentID, Name, Role, Class, LinkedTo, Password</p>
                 </div>
-                <button onclick="downloadSampleCSV()" class="text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl border border-indigo-200 transition">📥 Download Sample CSV</button>
+                <button onclick="downloadSampleCSV()" class="text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl border border-indigo-200 transition cursor-pointer">📥 Download Sample CSV</button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center bg-slate-50 flex flex-col items-center justify-center space-y-2">
                     <span class="text-3xl">📄</span>
                     <label class="block text-xs font-bold text-slate-700">Upload CSV File</label>
-                    <input type="file" id="csv-file-input" accept=".csv" onchange="handleCSVFileUpload(event)" class="text-xs text-slate-500">
+                    <input type="file" id="csv-file-input" accept=".csv" onchange="handleCSVFileUpload(event)" class="text-xs text-slate-500 cursor-pointer">
                 </div>
                 <div class="space-y-2">
                     <label class="block text-xs font-bold text-slate-700">Or Paste Raw CSV Data</label>
-                    <textarea id="csv-raw-input" rows="4" placeholder="StudentID,Name,Role,Class,LinkedTo,Password&#10;S1001,Chloe Cheung,student,4B,-,chloe123&#10;S1002,Lucas Ho,student,4B,-,lucas123&#10;P1002,Mr. Ho (Father),parent,-,S1002,parent123" class="w-full text-xs p-3 rounded-xl border border-gray-200 bg-slate-50 font-mono"></textarea>
-                    <button onclick="handleCSVPasteParse()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 rounded-xl transition">Parse Text Data</button>
+                    <textarea id="csv-raw-input" rows="4" placeholder="StudentID,Name,Role,Class,LinkedTo,Password&#10;S1001,Chloe Cheung,student,4B,-,chloe123&#10;S1002,Lucas Ho,student,4B,-,lucas123&#10;P1002,Parent of Lucas Ho,parent,4B,S1002 (Lucas Ho),parent123" class="w-full text-xs p-3 rounded-xl border border-gray-200 bg-slate-50 font-mono"></textarea>
+                    <button onclick="handleCSVPasteParse()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 rounded-xl transition cursor-pointer">Parse Text Data</button>
                 </div>
             </div>
             <div id="csv-preview-container" class="hidden space-y-3 pt-4 border-t border-gray-100">
                 <div class="flex justify-between items-center">
                     <span class="text-xs font-bold text-slate-700" id="preview-count-label">Parsed Records Preview</span>
-                    <button onclick="commitCSVImport()" class="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-xl shadow transition">✓ Confirm & Import Accounts</button>
+                    <button onclick="commitCSVImport()" class="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-xl shadow transition cursor-pointer">✓ Confirm & Import Accounts</button>
                 </div>
                 <div class="max-h-56 overflow-y-auto border border-gray-200 rounded-2xl">
                     <table class="w-full text-left text-xs">
@@ -245,10 +279,24 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-gray-700 mb-1">Icon Emoji</label>
-                                <input type="text" id="reward-icon" required placeholder="✏️" value="✏️" class="w-full text-xs p-3 rounded-xl border border-gray-200 text-center bg-slate-50">
+                                <select id="reward-icon" required class="w-full text-xs p-3 rounded-xl border border-gray-200 bg-slate-50 text-center cursor-pointer">
+                                    <option value="✏️">✏️ Pencil</option>
+                                    <option value="🎨">🎨 Art</option>
+                                    <option value="🎟️">🎟️ Pass</option>
+                                    <option value="🍔">🍔 Snack</option>
+                                    <option value="📚">📚 Books</option>
+                                    <option value="🏀">🏀 Sports</option>
+                                    <option value="🎵">🎵 Music</option>
+                                    <option value="🏆">🏆 Trophy</option>
+                                    <option value="🎁">🎁 Gift</option>
+                                    <option value="⭐">⭐ Star</option>
+                                    <option value="📖">📖 Reading</option>
+                                    <option value="💖">💖 Kindness</option>
+                                    <option value="🥇">🥇 Medal</option>
+                                </select>
                             </div>
                         </div>
-                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-3 rounded-xl shadow transition">Add Item to Catalog</button>
+                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-3 rounded-xl shadow transition cursor-pointer">Add Item to Catalog</button>
                     </form>
                 </div>
                 <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
@@ -258,18 +306,98 @@
             </div>
         </div>
 
-        <!-- MODULE 5: SETTINGS & ROLLOVER -->
-        <div id="tab-section-rules" class="hidden space-y-6">
-            <div class="p-6 bg-slate-900 text-white rounded-3xl space-y-4">
-                <h3 class="font-bold text-base">📦 Annual Data Export & Rollover Engine</h3>
-                <p class="text-slate-400 text-xs">Export annual JSON backup files and reset redemptions/activity for the new academic year.</p>
-                <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                    <button onclick="exportAnnualData()" class="w-full sm:w-1/2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-3 rounded-xl transition">📥 Export Annual Data (.JSON)</button>
-                    <button onclick="executeSchoolYearReset('soft')" class="w-full sm:w-1/2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs py-3 rounded-xl transition">🔄 Soft Reset (New Academic Year)</button>
+        <!-- MODULE 5: APPROVAL RECORD LOGS -->
+        <div id="tab-section-approval" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
+                    <div>
+                        <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                            <span>📜</span> Unified Approval & Audit Log
+                        </h2>
+                        <p class="text-xs text-gray-500">View and export all student certificate awards and reward store logs.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="exportApprovalCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5 cursor-pointer">
+                            <span>📥</span> Export Audit Log (CSV)
+                        </button>
+                        <button onclick="clearApprovalHistory()" class="text-[11px] font-bold text-rose-600 hover:underline px-2 py-1 cursor-pointer">
+                            Clear Audit Log
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="text-slate-400 border-b border-gray-100 uppercase text-[10px]">
+                                <th class="pb-2">Record ID</th>
+                                <th class="pb-2">Student</th>
+                                <th class="pb-2">Domain / Type</th>
+                                <th class="pb-2">Item / Reason</th>
+                                <th class="pb-2">Approved / Processed By</th>
+                                <th class="pb-2">Date & Time</th>
+                                <th class="pb-2 text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="approval-table-body" class="divide-y divide-gray-100"></tbody>
+                    </table>
                 </div>
             </div>
         </div>
 
+        <!-- MODULE 6: DOMAINS, SETTINGS & ROLLOVER -->
+        <div id="tab-section-rules" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base">⭐ 4-Domain Point Rules</h3>
+                        <p class="text-xs text-gray-500">Manage the star awarding rules for student submissions.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+                        <div class="text-2xl">📖</div>
+                        <h4 class="font-extrabold text-xs text-amber-900">Academic (Hugo)</h4>
+                        <p class="text-[11px] text-amber-800 font-medium">Olympiad, competitions & academic merit certificates.</p>
+                        <span class="inline-block bg-amber-200 text-amber-900 text-[10px] font-bold px-2 py-0.5 rounded-full">+5 Stars</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+                        <div class="text-2xl">🤝</div>
+                        <h4 class="font-extrabold text-xs text-emerald-900">Moral / Conduct (Mila)</h4>
+                        <p class="text-[11px] text-emerald-800 font-medium">Good conduct, helping peers, or reading achievements.</p>
+                        <span class="inline-block bg-emerald-200 text-emerald-900 text-[10px] font-bold px-2 py-0.5 rounded-full">+3 Stars</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-2">
+                        <div class="text-2xl">✝️</div>
+                        <h4 class="font-extrabold text-xs text-purple-900">Spiritual (Grace)</h4>
+                        <p class="text-[11px] text-purple-800 font-medium">Fellowship leading, Sunday school, chapel service.</p>
+                        <span class="inline-block bg-purple-200 text-purple-900 text-[10px] font-bold px-2 py-0.5 rounded-full">+3 Stars</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
+                        <div class="text-2xl">🎨</div>
+                        <h4 class="font-extrabold text-xs text-rose-900">Talent / Sports (Twinkle)</h4>
+                        <p class="text-[11px] text-rose-800 font-medium">Music exams, art contests, or athletic awards.</p>
+                        <span class="inline-block bg-rose-200 text-rose-900 text-[10px] font-bold px-2 py-0.5 rounded-full">+5 Stars</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 bg-slate-900 text-white rounded-3xl space-y-4">
+                <h3 class="font-bold text-base">📦 Annual Data Export & Rollover Engine</h3>
+                <p class="text-slate-400 text-xs">Export annual JSON backup files and reset redemptions/activity for the new academic year.</p>
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button onclick="exportAnnualData()" class="w-full sm:w-1/2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-3 rounded-xl transition cursor-pointer">📥 Export Annual Snapshot (.JSON)</button>
+                    <button onclick="executeSchoolYearReset('soft')" class="w-full sm:w-1/2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs py-3 rounded-xl transition cursor-pointer">🔄 Soft Reset (New Academic Year)</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="hidden fixed bottom-6 right-6 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 transition-all duration-300">
+        <span id="toast-icon">✅</span>
+        <span id="toast-message">Action saved successfully!</span>
     </div>
 
     <!-- JAVASCRIPT MASTER ENGINE -->
@@ -277,82 +405,381 @@
         const DEFAULT_ADMIN_PASS = "admin123";
         let parsedCSVData = [];
 
+        // Safe Storage Helper Functions
+        function getStorageItem(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function setStorageItem(key, val) {
+            try { localStorage.setItem(key, val); } catch (e) {}
+        }
+        function getSessionItem(key) {
+            try { return sessionStorage.getItem(key); } catch (e) { return null; }
+        }
+        function setSessionItem(key, val) {
+            try { sessionStorage.setItem(key, val); } catch (e) {}
+        }
+
+        // Default Datasets
         const defaultUsers = [
-            { id: "S101", name: "Alex Chan", role: "student", classInfo: "4A", linkedTo: "-", password: "student123" },
-            { id: "S102", name: "Chloe Cheung", role: "student", classInfo: "4B", linkedTo: "-", password: "student123" },
-            { id: "T103", name: "Ms. Lee", role: "teacher", classInfo: "4A Homeroom", linkedTo: "-", password: "teacher123" },
-            { id: "P104", name: "Mr. Chan (Father)", role: "parent", classInfo: "-", linkedTo: "S101", password: "parent123" },
+            { 
+                id: "S101", name: "Alex Chan", role: "student", classInfo: "4A", linkedTo: "-", password: "student123",
+                spendableStars: 120, spendableDomainStars: { academic: 42, moral: 30, spiritual: 24, talent: 24 },
+                yearlyTotalStars: 150, yearlyDomainStars: { academic: 50, moral: 40, spiritual: 30, talent: 30 }
+            },
+            { 
+                id: "S102", name: "Chloe Cheung", role: "student", classInfo: "4B", linkedTo: "-", password: "student123",
+                spendableStars: 85, spendableDomainStars: { academic: 30, moral: 25, spiritual: 15, talent: 15 },
+                yearlyTotalStars: 110, yearlyDomainStars: { academic: 40, moral: 30, spiritual: 20, talent: 20 }
+            },
+            { id: "T103", name: "Ms. Lee", role: "teacher", classInfo: "All Classes", linkedTo: "-", password: "teacher123" },
+            { id: "P104", name: "Parent of Alex Chan", role: "parent", classInfo: "4A", linkedTo: "S101 (Alex Chan)", password: "parent123" },
             { id: "A105", name: "School Admin", role: "admin", classInfo: "All Classes", linkedTo: "-", password: "admin123" }
         ];
 
+        const defaultRewards = [
+            { id: "r1", title: "KTLS Premium Pen", cost: 30, stock: 25, category: "Stationery", icon: "✏️" },
+            { id: "r2", title: "Homework Pass", cost: 100, stock: 10, category: "Privilege", icon: "🎟️" }
+        ];
+
+        const defaultApprovals = [
+            { id: "APP-1001", studentId: "S101", studentName: "Alex Chan", classInfo: "4A", domain: "Moral", item: "Reading Champion (50 Stars)", approvedBy: "Ms. Lee (T103)", timestamp: "2026-07-20 10:30", status: "Approved" },
+            { id: "APP-1002", studentId: "S102", studentName: "Chloe Cheung", classInfo: "4B", domain: "Store", item: "KTLS Premium Pen", approvedBy: "Mr. Wong (T1001)", timestamp: "2026-07-22 14:15", status: "Approved" },
+            { id: "APP-1003", studentId: "S101", studentName: "Alex Chan", classInfo: "4A", domain: "Academic", item: "Homework Pass", approvedBy: "Ms. Lee (T103)", timestamp: "2026-07-25 09:00", status: "Rejected" }
+        ];
+
+        // Data Sanitization
+        function sanitizeStudent(u) {
+            if (u.role === 'student') {
+                if (u.spendableStars === undefined) u.spendableStars = 120;
+                if (!u.spendableDomainStars) u.spendableDomainStars = { academic: 30, moral: 30, spiritual: 30, talent: 30 };
+                if (u.yearlyTotalStars === undefined) u.yearlyTotalStars = 150;
+                if (!u.yearlyDomainStars) u.yearlyDomainStars = { academic: 50, moral: 40, spiritual: 30, talent: 30 };
+            }
+            return u;
+        }
+
+        // Database Initialization
+        function initDatabase() {
+            if (!getStorageItem('ktls_user_db')) setStorageItem('ktls_user_db', JSON.stringify(defaultUsers));
+            if (!getStorageItem('ktls_rewards_db')) setStorageItem('ktls_rewards_db', JSON.stringify(defaultRewards));
+            if (!getStorageItem('ktls_approval_history_db')) setStorageItem('ktls_approval_history_db', JSON.stringify(defaultApprovals));
+
+            if (!getStorageItem('ktls_student_roster')) {
+                const users = getUsers();
+                const studentRoster = users.filter(u => u.role === 'student').map(s => ({
+                    id: s.id,
+                    name: s.name,
+                    class: (s.classInfo || s.class || '-').trim(),
+                    stars: s.spendableStars || 0,
+                    avatar: '🎓'
+                }));
+                setStorageItem('ktls_student_roster', JSON.stringify(studentRoster));
+            }
+        }
+
+        function showToast(message, icon = "✅") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-icon').innerText = icon;
+            document.getElementById('toast-message').innerText = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
         function getUsers() { 
-            return JSON.parse(localStorage.getItem('ktls_user_db')) || defaultUsers; 
+            const data = getStorageItem('ktls_user_db');
+            const users = data ? JSON.parse(data) : defaultUsers; 
+            return users.map(sanitizeStudent);
         }
 
         function saveUsers(users) { 
-            localStorage.setItem('ktls_user_db', JSON.stringify(users)); 
+            setStorageItem('ktls_user_db', JSON.stringify(users)); 
+
+            const studentRoster = users.filter(u => u.role === 'student').map(s => ({
+                id: s.id,
+                name: s.name,
+                class: (s.classInfo || s.class || '-').trim(),
+                stars: s.spendableStars || 0,
+                avatar: '🎓'
+            }));
+            setStorageItem('ktls_student_roster', JSON.stringify(studentRoster));
+
             renderUserTable(); 
-            populateStudentDropdown(); 
+            populateClassDropdown(); 
+            updateKPIs();
+            initAnalytics();
+        }
+
+        function getRewards() {
+            const data = getStorageItem('ktls_rewards_db');
+            return data ? JSON.parse(data) : defaultRewards;
+        }
+
+        function saveRewards(rewards) {
+            setStorageItem('ktls_rewards_db', JSON.stringify(rewards));
+            renderRewardCatalog();
+        }
+
+        function populateClassDropdown() {
+            const select = document.getElementById('user-class');
+            if (!select) return;
+
+            const users = getUsers();
+            const baselineClasses = ["4A", "4B", "4C", "4D", "5A", "5B", "5C", "6A", "6B", "6C"];
+
+            const userClasses = users
+                .map(u => (u.classInfo || u.class || '').trim())
+                .filter(c => c && c !== '-' && !c.toLowerCase().includes('homeroom') && !c.toLowerCase().includes('all classes'));
+
+            const allCleanClasses = Array.from(new Set([...baselineClasses, ...userClasses])).sort();
+
+            const currentVal = select.value;
+            select.innerHTML = allCleanClasses.map(c => `<option value="${c}">Class ${c}</option>`).join('');
+
+            if (currentVal && allCleanClasses.includes(currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        // --- DYNAMIC ROLE FIELDS TOGGLE ENGINE ---
+        function toggleRoleFields() {
+            const role = document.getElementById('user-role').value;
+            const fieldClass = document.getElementById('field-class');
+            const fieldName = document.getElementById('field-user-name');
+            const fieldLinked = document.getElementById('field-linked-student');
+            const labelId = document.getElementById('label-user-id');
+            const labelName = document.getElementById('label-user-name');
+            const fullnameInput = document.getElementById('user-fullname');
+
+            const linkedIdInput = document.getElementById('linked-student-id');
+            const linkedNameInput = document.getElementById('linked-student-name');
+
+            if (role === 'student') {
+                fieldClass.classList.remove('hidden');
+                fieldName.classList.remove('hidden');
+                fieldLinked.classList.add('hidden');
+                if (labelId) labelId.innerText = "Student ID";
+                if (labelName) labelName.innerText = "Student Name";
+                fullnameInput.required = true;
+                if (linkedIdInput) linkedIdInput.required = false;
+                if (linkedNameInput) linkedNameInput.required = false;
+            } else if (role === 'teacher') {
+                fieldClass.classList.add('hidden');
+                fieldName.classList.remove('hidden');
+                fieldLinked.classList.add('hidden');
+                if (labelId) labelId.innerText = "Teacher User ID";
+                if (labelName) labelName.innerText = "Teacher Name";
+                fullnameInput.required = true;
+                if (linkedIdInput) linkedIdInput.required = false;
+                if (linkedNameInput) linkedNameInput.required = false;
+            } else if (role === 'parent') {
+                fieldClass.classList.remove('hidden');
+                fieldName.classList.add('hidden'); // 👈 HIDE NAME FIELD completely for Parent role
+                fieldLinked.classList.remove('hidden');
+                if (labelId) labelId.innerText = "Parent User ID";
+                fullnameInput.required = false; // 👈 NOT REQUIRED
+                if (linkedIdInput) linkedIdInput.required = true;
+                if (linkedNameInput) linkedNameInput.required = true;
+            } else { // Admin
+                fieldClass.classList.add('hidden');
+                fieldName.classList.remove('hidden');
+                fieldLinked.classList.add('hidden');
+                if (labelId) labelId.innerText = "Admin User ID";
+                if (labelName) labelName.innerText = "Admin Name";
+                fullnameInput.required = true;
+                if (linkedIdInput) linkedIdInput.required = false;
+                if (linkedNameInput) linkedNameInput.required = false;
+            }
         }
 
         function switchTab(tab) {
-            ['analytics', 'roster', 'csv', 'shop', 'rules'].forEach(t => {
-                const el = document.getElementById(`tab-section-${t}`);
-                if (el) el.classList.toggle('hidden', t !== tab);
+            const tabs = ['analytics', 'roster', 'csv', 'shop', 'approval', 'rules'];
+            tabs.forEach(t => {
+                const section = document.getElementById(`tab-section-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (section) section.classList.toggle('hidden', t !== tab);
+                if (btn) {
+                    btn.className = t === tab 
+                        ? "px-3.5 py-2 rounded-xl text-white bg-slate-900 shadow transition cursor-pointer"
+                        : "px-3.5 py-2 rounded-xl text-slate-400 hover:text-white transition cursor-pointer";
+                }
             });
 
+            if (tab === 'analytics') {
+                updateKPIs();
+                setTimeout(initAnalytics, 50);
+            }
             if (tab === 'shop') renderRewardCatalog();
-            if (tab === 'roster') renderUserTable();
+            if (tab === 'roster') {
+                renderUserTable();
+                populateClassDropdown();
+                toggleRoleFields();
+            }
+            if (tab === 'approval') renderApprovalTable();
         }
 
         function handleAdminLogin(e) {
             e.preventDefault();
-            const pass = document.getElementById('admin-password-input').value;
-            if (pass === (localStorage.getItem('ktls_admin_password') || DEFAULT_ADMIN_PASS)) {
-                sessionStorage.setItem('ktls_admin_authenticated', 'true');
+            const input = document.getElementById('admin-password-input');
+            const pass = input ? input.value : '';
+            const validPass = getStorageItem('ktls_admin_password') || DEFAULT_ADMIN_PASS;
+            
+            if (pass === validPass) {
+                setSessionItem('ktls_admin_authenticated', 'true');
+                document.getElementById('password-error').classList.add('hidden');
+                if (input) input.value = '';
                 checkSessionAuth();
             } else {
                 document.getElementById('password-error').classList.remove('hidden');
+                if (input) {
+                    input.value = '';
+                    input.focus();
+                }
             }
         }
 
         function checkSessionAuth() {
-            const auth = sessionStorage.getItem('ktls_admin_authenticated') === 'true';
-            document.getElementById('admin-lock-screen').classList.toggle('hidden', auth);
-            document.getElementById('admin-content').classList.toggle('opacity-0', !auth);
-            document.getElementById('admin-content').classList.toggle('pointer-events-none', !auth);
+            const auth = getSessionItem('ktls_admin_authenticated') === 'true';
+            const lockScreen = document.getElementById('admin-lock-screen');
+            const adminContent = document.getElementById('admin-content');
+
             if (auth) {
-                initAnalytics();
+                lockScreen.classList.add('hidden');
+                adminContent.classList.remove('opacity-0', 'pointer-events-none');
+                
+                initDatabase();
+                updateKPIs();
                 renderUserTable();
                 renderRewardCatalog();
-                populateStudentDropdown();
+                renderApprovalTable();
+                populateClassDropdown();
+                toggleRoleFields();
+
+                setTimeout(initAnalytics, 100);
+            } else {
+                lockScreen.classList.remove('hidden');
+                adminContent.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    const pwdInput = document.getElementById('admin-password-input');
+                    if (pwdInput) pwdInput.focus();
+                }, 100);
             }
         }
 
         function lockAdminConsole() { 
-            sessionStorage.removeItem('ktls_admin_authenticated'); 
+            try { sessionStorage.removeItem('ktls_admin_authenticated'); } catch(e){}
+            const pwdInput = document.getElementById('admin-password-input');
+            if (pwdInput) pwdInput.value = '';
             checkSessionAuth(); 
         }
 
         function changeAdminPassword() {
             const newPass = prompt("Enter new admin password:");
             if (newPass && newPass.trim() !== '') {
-                localStorage.setItem('ktls_admin_password', newPass.trim());
-                alert("🔑 Admin password successfully updated!");
+                setStorageItem('ktls_admin_password', newPass.trim());
+                showToast("Admin password successfully updated!");
             }
         }
 
-        // --- 📥 SAMPLE CSV DOWNLOAD FUNCTION (WITH STUDENT ID) ---
+        // --- KPI & HONORS COMPUTATION ENGINE ---
+        function updateKPIs() {
+            const users = getUsers();
+            const students = users.filter(u => u.role === 'student');
+            const pendingCerts = JSON.parse(getStorageItem('ktls_certificate_requests_db') || '[]');
+            const pendingRedemptions = JSON.parse(getStorageItem('ktls_redemptions_db') || '[]');
+
+            const totalStars = students.reduce((sum, s) => sum + (s.yearlyTotalStars || s.spendableStars || 0), 0);
+            
+            const domainTotals = { academic: 0, moral: 0, spiritual: 0, talent: 0 };
+            students.forEach(s => {
+                const doms = s.yearlyDomainStars || s.spendableDomainStars || {};
+                domainTotals.academic += (doms.academic || 0);
+                domainTotals.moral += (doms.moral || 0);
+                domainTotals.spiritual += (doms.spiritual || 0);
+                domainTotals.talent += (doms.talent || 0);
+            });
+
+            let topDomainKey = 'academic';
+            let maxDomainVal = -1;
+            for (const [key, val] of Object.entries(domainTotals)) {
+                if (val > maxDomainVal) {
+                    maxDomainVal = val;
+                    topDomainKey = key;
+                }
+            }
+
+            const domainLabels = {
+                academic: "📖 Academic",
+                moral: "🤝 Moral / Conduct",
+                spiritual: "✝️ Spiritual",
+                talent: "🎨 Talent / Sports"
+            };
+
+            document.getElementById('kpi-total-stars').innerText = totalStars.toLocaleString();
+            document.getElementById('kpi-active-users').innerText = users.length;
+            document.getElementById('kpi-pending-count').innerText = pendingCerts.length + pendingRedemptions.length;
+            document.getElementById('kpi-top-domain').innerText = domainLabels[topDomainKey] || "📖 Academic";
+
+            renderYearEndLeaderboards(students);
+        }
+
+        function getLeaders(students, getValueFn, unit = "⭐") {
+            const maxVal = Math.max(...students.map(getValueFn), 0);
+            if (maxVal === 0) return { names: "-", score: `0 ${unit}` };
+            
+            const leaders = students.filter(s => getValueFn(s) === maxVal);
+            const names = leaders.map(s => s.name).join(", ");
+            
+            return { names, score: `${maxVal} ${unit}` };
+        }
+
+        function renderYearEndLeaderboards(students) {
+            const container = document.getElementById('honors-champions-grid');
+            if (!container) return;
+
+            if (students.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center text-xs text-gray-400 py-4">No student records available.</div>`;
+                return;
+            }
+
+            const topOverall = getLeaders(students, s => s.yearlyTotalStars || 0, "Stars");
+            const topAcademic = getLeaders(students, s => s.yearlyDomainStars?.academic || 0, "⭐");
+            const topMoral = getLeaders(students, s => s.yearlyDomainStars?.moral || 0, "⭐");
+            const topSpiritual = getLeaders(students, s => s.yearlyDomainStars?.spiritual || 0, "⭐");
+            const topTalent = getLeaders(students, s => s.yearlyDomainStars?.talent || 0, "⭐");
+
+            const cards = [
+                { title: "Overall Leader", mascot: "👑", name: topOverall.names, score: topOverall.score, bg: "bg-amber-50 border-amber-200 text-amber-900" },
+                { title: "Academic (Hugo)", mascot: "📖", name: topAcademic.names, score: topAcademic.score, bg: "bg-blue-50 border-blue-200 text-blue-900" },
+                { title: "Moral (Mila)", mascot: "🤝", name: topMoral.names, score: topMoral.score, bg: "bg-emerald-50 border-emerald-200 text-emerald-900" },
+                { title: "Spiritual (Grace)", mascot: "✝️", name: topSpiritual.names, score: topSpiritual.score, bg: "bg-purple-50 border-purple-200 text-purple-900" },
+                { title: "Talent (Twinkle)", mascot: "🎨", name: topTalent.names, score: topTalent.score, bg: "bg-rose-50 border-rose-200 text-rose-900" }
+            ];
+
+            container.innerHTML = cards.map(c => `
+                <div class="p-3.5 rounded-2xl border ${c.bg} flex flex-col justify-between space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] uppercase font-bold tracking-wider opacity-80">${c.title}</span>
+                        <span class="text-xl">${c.mascot}</span>
+                    </div>
+                    <div>
+                        <div class="font-black text-xs truncate" title="${c.name}">${c.name}</div>
+                        <div class="text-[11px] font-bold mt-0.5 opacity-90">${c.score}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- SAMPLE CSV DOWNLOAD ---
         function downloadSampleCSV() {
             const csvRows = [
                 ["StudentID", "Name", "Role", "Class", "LinkedTo", "Password"],
                 ["S1001", "Chloe Cheung", "student", "4B", "-", "chloe123"],
                 ["S1002", "Lucas Ho", "student", "4B", "-", "lucas123"],
-                ["P1002", "Mr. Ho (Father)", "parent", "-", "S1002", "parent123"],
-                ["T1001", "Mr. Wong", "teacher", "4B Homeroom", "-", "teacher123"]
+                ["P1002", "Parent of Lucas Ho", "parent", "4B", "S1002 (Lucas Ho)", "parent123"],
+                ["T1001", "Mr. Wong", "teacher", "All Classes", "-", "teacher123"]
             ];
 
-            const csvContent = "data:text/csv;charset=utf-8," + csvRows.map(e => e.join(",")).join("\n");
+            const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + csvRows.map(e => e.join(",")).join("\n");
             const encodedUri = encodeURI(csvContent);
             const link = document.createElement("a");
             link.setAttribute("href", encodedUri);
@@ -362,7 +789,7 @@
             document.body.removeChild(link);
         }
 
-        // --- 📁 CSV FILE & TEXT PARSER ENGINE ---
+        // --- CSV PARSER ENGINE ---
         function handleCSVFileUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -391,16 +818,27 @@
 
             parsedCSVData = [];
             for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
                 const row = lines[i].split(',').map(item => item.trim());
                 if (row.length >= 2 && row[0]) {
-                    parsedCSVData.push({
-                        id: row[0] || ("U" + (Date.now() + i).toString().slice(-4)),
+                    const role = (row[2] || "student").toLowerCase();
+                    const newUser = {
+                        id: row[0],
                         name: row[1] || "Unknown",
-                        role: (row[2] || "student").toLowerCase(),
-                        classInfo: row[3] || "-",
+                        role: role,
+                        classInfo: (row[3] || "-").trim(),
                         linkedTo: row[4] || "-",
                         password: row[5] || "123456"
-                    });
+                    };
+
+                    if (role === 'student') {
+                        newUser.spendableStars = 0;
+                        newUser.spendableDomainStars = { academic: 0, moral: 0, spiritual: 0, talent: 0 };
+                        newUser.yearlyTotalStars = 0;
+                        newUser.yearlyDomainStars = { academic: 0, moral: 0, spiritual: 0, talent: 0 };
+                    }
+
+                    parsedCSVData.push(newUser);
                 }
             }
 
@@ -426,30 +864,103 @@
         function commitCSVImport() {
             if (parsedCSVData.length === 0) return;
             const currentUsers = getUsers();
-            const updatedUsers = [...currentUsers, ...parsedCSVData];
+            
+            const userMap = new Map();
+            currentUsers.forEach(u => userMap.set(u.id, u));
+            parsedCSVData.forEach(u => userMap.set(u.id, u));
+
+            const updatedUsers = Array.from(userMap.values());
             saveUsers(updatedUsers);
-            alert(`✅ Successfully imported ${parsedCSVData.length} new accounts!`);
+            
+            showToast(`Imported ${parsedCSVData.length} accounts!`);
             parsedCSVData = [];
             document.getElementById('csv-preview-container').classList.add('hidden');
             document.getElementById('csv-raw-input').value = '';
             document.getElementById('csv-file-input').value = '';
         }
 
-        // --- ROSTER MANAGEMENT ---
+        // --- ROSTER MANAGEMENT (NO PARENT NAME REQUIRED) ---
         function handleCreateUser(e) {
             e.preventDefault();
             const users = getUsers();
-            users.push({
-                id: document.getElementById('user-id-input').value.trim() || ("U" + Date.now().toString().slice(-4)),
-                name: document.getElementById('user-fullname').value,
-                role: document.getElementById('user-role').value,
-                classInfo: document.getElementById('user-class').value,
-                linkedTo: document.getElementById('linked-student-id').value || '-',
-                password: document.getElementById('user-password').value || "123456"
-            });
+            const role = document.getElementById('user-role').value;
+            const enteredId = document.getElementById('user-id-input').value.trim();
+            const password = document.getElementById('user-password').value.trim() || "123456";
+
+            let enteredName = "";
+            let classVal = "-";
+            let linkedVal = "-";
+
+            if (role === 'parent') {
+                classVal = document.getElementById('user-class').value;
+                const linkedId = document.getElementById('linked-student-id').value.trim();
+                const linkedName = document.getElementById('linked-student-name').value.trim();
+                
+                if (!linkedId || !linkedName) {
+                    alert("Please fill in both Linked Student ID and Linked Student Name.");
+                    return;
+                }
+                // Auto-generate name based on student name (No manual parent name input needed)
+                enteredName = `Parent of ${linkedName}`;
+                linkedVal = `${linkedId} (${linkedName})`;
+            } else {
+                enteredName = document.getElementById('user-fullname').value.trim();
+            }
+
+            // ❌ VALIDATION 1: Duplicate User ID Check
+            const duplicateIdExists = users.some(u => u.id.toLowerCase() === enteredId.toLowerCase());
+            if (duplicateIdExists) {
+                alert(`❌ Error: User ID "${enteredId}" already exists. Please enter a unique ID.`);
+                return;
+            }
+
+            // ❌ VALIDATION 2: Duplicate Name Check (for non-parent accounts)
+            if (role !== 'parent') {
+                const duplicateNameExists = users.some(u => u.name.toLowerCase() === enteredName.toLowerCase());
+                if (duplicateNameExists) {
+                    alert(`❌ Error: User Name "${enteredName}" is already registered. All user names must be unique.`);
+                    return;
+                }
+            }
+
+            if (role === 'student') {
+                classVal = document.getElementById('user-class').value;
+                if (!classVal) {
+                    alert("Please select a class for the student.");
+                    return;
+                }
+            } else if (role === 'teacher' || role === 'admin') {
+                classVal = "All Classes";
+            }
+
+            const newUser = {
+                id: enteredId,
+                name: enteredName,
+                role: role,
+                classInfo: classVal,
+                linkedTo: linkedVal,
+                password: password
+            };
+
+            if (role === 'student') {
+                newUser.spendableStars = 0;
+                newUser.spendableDomainStars = { academic: 0, moral: 0, spiritual: 0, talent: 0 };
+                newUser.yearlyTotalStars = 0;
+                newUser.yearlyDomainStars = { academic: 0, moral: 0, spiritual: 0, talent: 0 };
+            }
+
+            users.push(newUser);
             saveUsers(users);
+
+            // Reset inputs
             document.getElementById('user-id-input').value = '';
             document.getElementById('user-fullname').value = '';
+            const linkedIdElem = document.getElementById('linked-student-id');
+            const linkedNameElem = document.getElementById('linked-student-name');
+            if (linkedIdElem) linkedIdElem.value = '';
+            if (linkedNameElem) linkedNameElem.value = '';
+
+            showToast(`${role.toUpperCase()} account created successfully!`);
         }
 
         function resetUserPassword(id) {
@@ -459,60 +970,59 @@
             const newPass = prompt(`Set new password for ${user.name}:`, user.password || "123456");
             if (newPass && newPass.trim() !== '') { 
                 user.password = newPass.trim(); 
-                saveUsers(users); 
+                saveUsers(users);
+                showToast(`Password updated for ${user.name}`);
             }
         }
 
         function deleteUser(id) { 
-            saveUsers(getUsers().filter(u => u.id !== id)); 
+            if (confirm("Are you sure you want to remove this account?")) {
+                saveUsers(getUsers().filter(u => u.id !== id)); 
+                showToast("Account removed.", "🗑️");
+            }
         }
 
         function clearAllUsers() { 
             if (confirm("Reset roster to default demo accounts?")) {
-                localStorage.removeItem('ktls_user_db'); 
-                renderUserTable(); 
+                saveUsers(defaultUsers);
+                showToast("Roster reset to defaults.", "🔄");
             }
         }
 
         function renderUserTable() {
             const users = getUsers();
-            document.getElementById('kpi-active-users').innerText = users.length;
             const tbody = document.getElementById('user-table-body');
             if (tbody) {
-                tbody.innerHTML = users.map(u => `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-3 font-mono font-bold text-indigo-600">${u.id}</td>
-                        <td class="py-3 font-bold text-slate-800">${u.name}</td>
-                        <td class="py-3 uppercase text-[10px] font-bold text-slate-500">${u.role}</td>
-                        <td class="py-3 text-gray-500">${u.role === 'parent' ? `Linked ID: ${u.linkedTo}` : u.classInfo}</td>
-                        <td class="py-3 font-mono text-xs text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded inline-block my-2">${u.password || '123456'}</td>
-                        <td class="py-3 text-right space-x-2">
-                            <button onclick="resetUserPassword('${u.id}')" class="text-indigo-600 font-bold hover:underline">🔑 Pass</button>
-                            <button onclick="deleteUser('${u.id}')" class="text-rose-500 font-bold hover:underline">Delete</button>
-                        </td>
-                    </tr>
-                `).join('');
-            }
-        }
+                tbody.innerHTML = users.map(u => {
+                    let starInfo = '-';
+                    if (u.role === 'student') {
+                        const spend = u.spendableStars ?? 0;
+                        const yearly = u.yearlyTotalStars ?? spend;
+                        starInfo = `<span class="font-bold text-amber-600">${spend} ⭐</span> / <span class="font-bold text-slate-700">${yearly} YTD</span>`;
+                    }
 
-        function toggleRoleFields() {
-            const role = document.getElementById('user-role').value;
-            document.getElementById('field-class').classList.toggle('hidden', role === 'parent');
-            document.getElementById('field-linked-student').classList.toggle('hidden', role !== 'parent');
-        }
-
-        function populateStudentDropdown() {
-            const students = getUsers().filter(u => u.role === 'student');
-            const select = document.getElementById('linked-student-id');
-            if (select) {
-                select.innerHTML = students.map(s => `<option value="${s.id}">${s.id} - ${s.name} (${s.classInfo})</option>`).join('');
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 font-mono font-bold text-indigo-600">${u.id}</td>
+                            <td class="py-3 font-bold text-slate-800">${u.name}</td>
+                            <td class="py-3 uppercase text-[10px] font-bold text-slate-500">${u.role}</td>
+                            <td class="py-3 text-gray-500">${u.role === 'parent' ? `Class ${u.classInfo} (Linked: ${u.linkedTo})` : u.classInfo}</td>
+                            <td class="py-3 text-xs">${starInfo}</td>
+                            <td class="py-3 font-mono text-xs text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded inline-block my-2">${u.password || '123456'}</td>
+                            <td class="py-3 text-right space-x-2">
+                                <button onclick="resetUserPassword('${u.id}')" class="text-indigo-600 font-bold hover:underline cursor-pointer">🔑 Pass</button>
+                                <button onclick="deleteUser('${u.id}')" class="text-rose-500 font-bold hover:underline cursor-pointer">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
             }
         }
 
         // --- REWARD SHOP CATALOG MANAGEMENT ---
         function handleCreateReward(e) {
             e.preventDefault();
-            const rewards = JSON.parse(localStorage.getItem('ktls_rewards_db')) || [];
+            const rewards = getRewards();
             rewards.push({
                 id: "r_" + Date.now(),
                 title: document.getElementById('reward-title').value,
@@ -521,19 +1031,19 @@
                 category: document.getElementById('reward-category').value,
                 icon: document.getElementById('reward-icon').value || "🎁"
             });
-            localStorage.setItem('ktls_rewards_db', JSON.stringify(rewards));
+            saveRewards(rewards);
             document.getElementById('reward-title').value = '';
-            renderRewardCatalog();
-            alert("🎁 Reward item added successfully!");
+            showToast("Reward item added to catalog!");
         }
 
         function renderRewardCatalog() {
-            const rewards = JSON.parse(localStorage.getItem('ktls_rewards_db')) || [
-                { id: "r1", title: "KTLS Premium Pen", cost: 30, stock: 25, category: "Stationery", icon: "✏️" },
-                { id: "r2", title: "Homework Pass", cost: 100, stock: 10, category: "Privilege", icon: "🎟️" }
-            ];
+            const rewards = getRewards();
             const grid = document.getElementById('catalog-items-grid');
             if (grid) {
+                if (rewards.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full text-center text-xs text-gray-400 py-6">No items in catalog.</div>`;
+                    return;
+                }
                 grid.innerHTML = rewards.map(r => `
                     <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50 flex items-center justify-between">
                         <div class="flex items-center gap-3">
@@ -544,17 +1054,103 @@
                                 <p class="text-xs font-bold text-amber-600 mt-0.5">${r.cost} ⭐</p>
                             </div>
                         </div>
-                        <button onclick="deleteReward('${r.id}')" class="text-rose-500 hover:text-rose-700 font-bold text-xs">Delete</button>
+                        <button onclick="deleteReward('${r.id}')" class="text-rose-500 hover:text-rose-700 font-bold text-xs cursor-pointer">Delete</button>
                     </div>
                 `).join('');
             }
         }
 
         function deleteReward(id) {
-            let rewards = JSON.parse(localStorage.getItem('ktls_rewards_db')) || [];
-            rewards = rewards.filter(r => r.id !== id);
-            localStorage.setItem('ktls_rewards_db', JSON.stringify(rewards));
-            renderRewardCatalog();
+            let rewards = getRewards().filter(r => r.id !== id);
+            saveRewards(rewards);
+            showToast("Reward item deleted.", "🗑️");
+        }
+
+        // --- APPROVAL RECORD LOG ENGINE ---
+        function getApprovalRecords() {
+            const data = getStorageItem('ktls_approval_history_db');
+            return data ? JSON.parse(data) : defaultApprovals;
+        }
+
+        function renderApprovalTable() {
+            const records = getApprovalRecords();
+            const tbody = document.getElementById('approval-table-body');
+            if (!tbody) return;
+
+            if (records.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-400 italic">No approval records found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = records.map((r, index) => {
+                let badgeClass = r.status === 'Rejected' 
+                    ? "bg-rose-50 text-rose-600 border-rose-200" 
+                    : "bg-emerald-50 text-emerald-600 border-emerald-200";
+                
+                const recId = r.id || `LOG-${1000 + index}`;
+                const className = r.classInfo || r.class || '-';
+                const itemTitle = r.item || r.itemTitle || r.title || '-';
+                const teacherName = r.approvedBy || r.teacher || 'Teacher';
+                const domainTag = r.domain ? `<span class="bg-purple-100 text-purple-800 font-bold px-2 py-0.5 rounded-full text-[10px]">${r.domain}</span>` : '-';
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 font-mono font-bold text-slate-500">${recId}</td>
+                        <td class="py-3 font-bold text-slate-800">${r.studentName || '-'} <span class="text-gray-400 font-normal">(${className})</span></td>
+                        <td class="py-3">${domainTag}</td>
+                        <td class="py-3 font-medium text-slate-700">${itemTitle}</td>
+                        <td class="py-3 text-gray-600">${teacherName}</td>
+                        <td class="py-3 text-gray-400 text-[11px] font-mono">${r.timestamp || r.date || '-'}</td>
+                        <td class="py-3 text-right">
+                            <span class="inline-block px-2.5 py-1 rounded-lg text-[10px] font-bold border ${badgeClass}">
+                                ${r.status === 'Approved' ? '✓ Approved' : '✕ Rejected'}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function exportApprovalCSV() {
+            const records = getApprovalRecords();
+            if (records.length === 0) {
+                alert("No approval records available to export!");
+                return;
+            }
+
+            const csvRows = [
+                ["Record ID", "Student Name", "Class", "Domain", "Item / Reason", "Approved By", "Date & Time", "Status"]
+            ];
+
+            records.forEach((r, idx) => {
+                csvRows.push([
+                    `"${r.id || 'LOG-' + (1000 + idx)}"`,
+                    `"${r.studentName || ''}"`,
+                    `"${r.classInfo || r.class || ''}"`,
+                    `"${r.domain || ''}"`,
+                    `"${(r.item || r.itemTitle || r.title || '').replace(/"/g, '""')}"`,
+                    `"${r.approvedBy || r.teacher || ''}"`,
+                    `"${r.timestamp || r.date || ''}"`,
+                    `"${r.status || ''}"`
+                ]);
+            });
+
+            const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + csvRows.map(e => e.join(",")).join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `KTLS_Approval_Audit_Log_${new Date().toISOString().slice(0, 10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function clearApprovalHistory() {
+            if (confirm("Are you sure you want to clear all approval audit logs?")) {
+                setStorageItem('ktls_approval_history_db', JSON.stringify([]));
+                renderApprovalTable();
+                showToast("Audit log cleared.", "🗑️");
+            }
         }
 
         // --- EXPORT & RESET ENGINE ---
@@ -562,50 +1158,93 @@
             const backup = { 
                 exportDate: new Date().toISOString(), 
                 users: getUsers(),
-                rewards: JSON.parse(localStorage.getItem('ktls_rewards_db')) || []
+                rewards: getRewards(),
+                approvals: getApprovalRecords()
             };
             const jsonStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backup, null, 2));
             const a = document.createElement('a'); 
             a.href = jsonStr; 
-            a.download = `KTLS_Backup_${new Date().getFullYear()}.json`; 
+            a.download = `KTLS_Annual_Backup_${new Date().getFullYear()}.json`; 
             a.click();
-            alert("🎉 Annual snapshot exported!");
+            showToast("Annual snapshot exported!");
         }
 
         function executeSchoolYearReset(mode) {
-            if (confirm("Reset data for new school year? This will clear redemption requests.")) {
-                localStorage.removeItem('ktls_redemptions_db');
-                alert("🎉 School year reset complete!");
-                location.reload();
+            if (confirm("Reset data for new school year? This will reset yearly total stars for students while preserving user accounts.")) {
+                const users = getUsers();
+                users.forEach(u => {
+                    if (u.role === 'student') {
+                        u.yearlyTotalStars = 0;
+                        u.yearlyDomainStars = { academic: 0, moral: 0, spiritual: 0, talent: 0 };
+                    }
+                });
+                saveUsers(users);
+
+                try {
+                    localStorage.removeItem('ktls_redemptions_db');
+                    localStorage.removeItem('ktls_certificate_requests_db');
+                } catch(e) {}
+
+                showToast("School year reset complete!", "🔄");
+                setTimeout(() => location.reload(), 1200);
             }
         }
 
-        // --- CHART ANALYTICS INIT ---
+        // --- CHART ANALYTICS ENGINE ---
         function initAnalytics() {
-            const ctx1 = document.getElementById('domainChart')?.getContext('2d');
-            if (ctx1 && !window.chart1) {
-                window.chart1 = new Chart(ctx1, { 
+            const analyticsTab = document.getElementById('tab-section-analytics');
+            if (analyticsTab && analyticsTab.classList.contains('hidden')) return;
+
+            const students = getUsers().filter(u => u.role === 'student');
+
+            const domainTotals = { academic: 0, moral: 0, spiritual: 0, talent: 0 };
+            students.forEach(s => {
+                const doms = s.yearlyDomainStars || s.spendableDomainStars || {};
+                domainTotals.academic += (doms.academic || 0);
+                domainTotals.moral += (doms.moral || 0);
+                domainTotals.spiritual += (doms.spiritual || 0);
+                domainTotals.talent += (doms.talent || 0);
+            });
+
+            const canvas1 = document.getElementById('domainChart');
+            if (canvas1) {
+                const existingChart1 = Chart.getChart(canvas1);
+                if (existingChart1) existingChart1.destroy();
+
+                window.chart1 = new Chart(canvas1.getContext('2d'), { 
                     type: 'doughnut', 
                     data: { 
-                        labels: ['Academic', 'Conduct', 'Service', 'Extracurricular'], 
+                        labels: ['Academic', 'Moral / Conduct', 'Spiritual', 'Talent / Sports'], 
                         datasets: [{ 
-                            data: [45, 25, 20, 10], 
-                            backgroundColor: ['#6366f1','#10b981','#f59e0b','#ec4899'] 
+                            data: [domainTotals.academic, domainTotals.moral, domainTotals.spiritual, domainTotals.talent], 
+                            backgroundColor: ['#f59e0b','#10b981','#8b5cf6','#ec4899'] 
                         }] 
                     },
                     options: { responsive: true, maintainAspectRatio: false }
                 });
             }
 
-            const ctx2 = document.getElementById('classChart')?.getContext('2d');
-            if (ctx2 && !window.chart2) {
-                window.chart2 = new Chart(ctx2, { 
+            const classTotals = {};
+            students.forEach(s => {
+                const cls = s.classInfo || "Unassigned";
+                classTotals[cls] = (classTotals[cls] || 0) + (s.yearlyTotalStars || s.spendableStars || 0);
+            });
+
+            const classLabels = Object.keys(classTotals).length > 0 ? Object.keys(classTotals) : ['Class 4A', 'Class 4B', 'Class 4C'];
+            const classData = Object.keys(classTotals).length > 0 ? Object.values(classTotals) : [0, 0, 0];
+
+            const canvas2 = document.getElementById('classChart');
+            if (canvas2) {
+                const existingChart2 = Chart.getChart(canvas2);
+                if (existingChart2) existingChart2.destroy();
+
+                window.chart2 = new Chart(canvas2.getContext('2d'), { 
                     type: 'bar', 
                     data: { 
-                        labels: ['Class 4A', 'Class 4B', 'Class 4C'], 
+                        labels: classLabels, 
                         datasets: [{ 
                             label: 'Total Stars', 
-                            data: [820, 940, 720], 
+                            data: classData, 
                             backgroundColor: '#6366f1' 
                         }] 
                     },
@@ -615,11 +1254,31 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            initDatabase();
             checkSessionAuth();
-            populateStudentDropdown();
+            populateClassDropdown();
+            toggleRoleFields();
+
+            window.addEventListener('storage', (event) => {
+                if (event.key === 'ktls_student_roster' || event.key === 'ktls_user_db') {
+                    renderUserTable();
+                    populateClassDropdown();
+                    toggleRoleFields();
+                    updateKPIs();
+                    initAnalytics();
+                }
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    renderUserTable();
+                    populateClassDropdown();
+                    toggleRoleFields();
+                    updateKPIs();
+                    initAnalytics();
+                }
+            });
         });
     </script>
 </body>
 </html>
-
-  

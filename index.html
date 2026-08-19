@@ -4,15 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reach for the Stars | KTLS</title>
+    
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- 🔥 1. FIREBASE SDKs (Added for Cloud Synchronization) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <!-- ⚙️ 2. SHARED CONFIG FILE (Contains your Firebase Keys) -->
+    <script src="firebase-config.js"></script>
+
     <style>
-        /* Gentle glowing animation for the main star logo */
-        @keyframes pulseGlow {
-            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.6)); }
-            50% { transform: scale(1.1); filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.9)); }
+        /* 🌟 Smooth Floating & Glowing Animation for Star Logo */
+        @keyframes floatGlow {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg) scale(1);
+                filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.6));
+            }
+            50% {
+                transform: translateY(-8px) rotate(8deg) scale(1.12);
+                filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.95));
+            }
         }
-        .animate-star-glow {
-            animation: pulseGlow 2.5s infinite ease-in-out;
+
+        .animate-star-float {
+            animation: floatGlow 3s ease-in-out infinite;
+            will-change: transform, filter;
         }
     </style>
 </head>
@@ -33,10 +51,10 @@
                 <img src="images/school-logo.png" alt="KTLS School Logo" class="h-20 w-auto object-contain">
             </div>
 
-            <!-- Title with star-logo.png adjacent -->
+            <!-- Title with floating star-logo.png adjacent -->
             <div class="space-y-1">
                 <div class="flex items-center justify-center gap-2.5">
-                    <img src="images/star-logo.png" alt="Star Logo" class="w-8 h-8 object-contain animate-star-glow">
+                    <img src="images/star-logo.png" alt="Star Logo" class="w-9 h-9 object-contain animate-star-float">
                     <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Reach for the Stars</h1>
                 </div>
                 <p class="text-xs font-bold text-indigo-600 uppercase tracking-widest">Kowloon True Light School (Primary Section)</p>
@@ -48,11 +66,12 @@
         </p>
 
         <!-- Role Navigation Buttons -->
-        <div class="space-y-3 pt-1">
+        <div class="space-y-3.5 pt-1">
+            
             <!-- Student Portal -->
-            <a href="student.html" class="flex items-center justify-between bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-bold text-sm p-4 rounded-2xl transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/25 active:scale-95 group">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-white/20 p-1 flex items-center justify-center overflow-hidden border border-white/30">
+            <a href="student-login.html" class="flex items-center justify-between bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-bold text-sm p-4 rounded-2xl transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-500/25 active:scale-95 group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 p-1.5 flex items-center justify-center overflow-hidden border border-white/30 shadow-inner group-hover:scale-110 group-hover:rotate-3 transition-transform">
                         <img src="images/student-avatar.png" alt="Student Avatar" class="w-full h-full object-contain">
                     </div>
                     <span class="text-base font-extrabold tracking-wide">Student Portal</span>
@@ -61,9 +80,9 @@
             </a>
 
             <!-- Teacher Portal -->
-            <a href="teacher.html" class="flex items-center justify-between bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-900 hover:to-black text-white font-bold text-sm p-4 rounded-2xl transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-800/25 active:scale-95 group">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-white/20 p-1 flex items-center justify-center overflow-hidden border border-white/30">
+            <a href="teacher-login.html" class="flex items-center justify-between bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-900 hover:to-black text-white font-bold text-sm p-4 rounded-2xl transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-xl hover:shadow-slate-800/25 active:scale-95 group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 p-1.5 flex items-center justify-center overflow-hidden border border-white/30 shadow-inner group-hover:scale-110 group-hover:-rotate-3 transition-transform">
                         <img src="images/teacher-avatar.png" alt="Teacher Avatar" class="w-full h-full object-contain">
                     </div>
                     <span class="text-base font-extrabold tracking-wide">Teacher Portal</span>
@@ -72,9 +91,9 @@
             </a>
 
             <!-- Parent Portal -->
-            <a href="parent.html" class="flex items-center justify-between bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-sm p-4 rounded-2xl transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/25 active:scale-95 group">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-white/20 p-1 flex items-center justify-center overflow-hidden border border-white/30">
+            <a href="parent-login.html" class="flex items-center justify-between bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-sm p-4 rounded-2xl transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-xl hover:shadow-emerald-500/25 active:scale-95 group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 p-1.5 flex items-center justify-center overflow-hidden border border-white/30 shadow-inner group-hover:scale-110 group-hover:rotate-3 transition-transform">
                         <img src="images/parent-avatar.png" alt="Parent Avatar" class="w-full h-full object-contain">
                     </div>
                     <span class="text-base font-extrabold tracking-wide">Parent Portal</span>
@@ -83,13 +102,16 @@
             </a>
 
             <!-- Master Admin Console -->
-            <a href="admin.html" class="flex items-center justify-between bg-amber-50/80 hover:bg-amber-100 text-slate-700 font-bold text-sm p-3.5 rounded-2xl transition-all duration-200 border border-amber-200/80 group">
-                <div class="flex items-center gap-3">
-                    <span class="text-xl pl-1">⚙️</span>
-                    <span class="font-bold text-slate-700">Master Admin Console</span>
+            <a href="admin.html" class="flex items-center justify-between bg-amber-50/90 hover:bg-amber-100/90 text-slate-800 font-bold text-sm p-3.5 rounded-2xl transition-all duration-200 border border-amber-200/80 hover:shadow-md active:scale-95 group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-200/60 p-1.5 flex items-center justify-center overflow-hidden border border-amber-300/80 shadow-sm group-hover:scale-110 group-hover:-rotate-3 transition-transform">
+                        <img src="images/admin-avatar.png" alt="Admin Avatar" class="w-full h-full object-contain" onerror="this.onerror=null; this.parentElement.innerHTML='<span class=\'text-2xl\'>⚙️</span>';">
+                    </div>
+                    <span class="font-extrabold text-slate-800 text-base">Master Admin Console</span>
                 </div>
-                <span class="group-hover:translate-x-1 transition-transform text-slate-400">→</span>
+                <span class="group-hover:translate-x-1.5 transition-transform text-slate-400 font-bold">→</span>
             </a>
+
         </div>
 
         <footer class="pt-3 border-t border-slate-100 text-[11px] font-medium text-slate-400">

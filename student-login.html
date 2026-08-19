@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login - Reach for the Stars | KTLS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.6)); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.9)); }
+        }
+        .animate-star-glow {
+            animation: pulseGlow 2.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-100 via-purple-50 to-amber-100 font-sans text-gray-800 min-h-screen flex items-center justify-center p-4">
+
+    <!-- LOGIN CARD CONTAINER -->
+    <div class="max-w-md w-full bg-white/95 backdrop-blur-md rounded-[2.5rem] p-6 sm:p-8 shadow-2xl border border-indigo-100 text-center space-y-6 relative overflow-hidden">
+        
+        <!-- Header Badge -->
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold tracking-wide shadow-sm">
+            <span>🎓</span> STUDENT PORTAL LOGIN
+        </div>
+
+        <!-- School Logo & Header -->
+        <div class="space-y-3">
+            <div class="flex justify-center items-center">
+                <img src="images/school-logo.png" alt="KTLS School Logo" class="h-16 w-auto object-contain" onerror="this.style.display='none'">
+            </div>
+
+            <div class="space-y-1">
+                <div class="flex items-center justify-center gap-2">
+                    <img src="images/star-logo.png" alt="Star Logo" class="w-7 h-7 object-contain animate-star-glow" onerror="this.style.display='none'">
+                    <h1 class="text-2xl font-black text-slate-900 tracking-tight">Reach for the Stars</h1>
+                </div>
+                <p class="text-[11px] font-bold text-indigo-600 uppercase tracking-widest">Kowloon True Light School (Primary Section)</p>
+            </div>
+        </div>
+
+        <!-- ERROR ALERT BOX -->
+        <div id="error-alert" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold p-3.5 rounded-2xl flex items-center justify-center gap-2 transition-all">
+            <span>❌</span> <span id="error-message">Invalid User name or Password!</span>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form onsubmit="handleStudentLogin(event)" class="space-y-4 text-left">
+            <div>
+                <label for="username" class="block text-xs font-bold text-slate-700 mb-1 pl-1">
+                    User name
+                </label>
+                <div class="relative">
+                    <input type="text" id="username" required placeholder="e.g. S101 or S1001" 
+                           class="w-full text-sm p-3.5 pl-10 rounded-2xl border border-slate-200 bg-slate-50/80 font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                    <span class="absolute left-3.5 top-3.5 text-slate-400 text-sm">👤</span>
+                </div>
+            </div>
+
+            <div>
+                <label for="student-password" class="block text-xs font-bold text-slate-700 mb-1 pl-1">
+                    Password
+                </label>
+                <div class="relative">
+                    <input type="password" id="student-password" required placeholder="Enter password" 
+                           class="w-full text-sm p-3.5 pl-10 pr-10 rounded-2xl border border-slate-200 bg-slate-50/80 font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                    <span class="absolute left-3.5 top-3.5 text-slate-400 text-sm">🔑</span>
+                    <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 text-xs font-bold focus:outline-none">
+                        👁️
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-lg hover:shadow-indigo-500/25 transition-all transform active:scale-95 flex items-center justify-center gap-2">
+                <span>Login to Portal</span>
+                <span>⭐ →</span>
+            </button>
+        </form>
+
+        <!-- NAVIGATION FOOTER -->
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+            <a href="index.html" class="text-slate-500 hover:text-indigo-600 font-bold transition flex items-center gap-1">
+                ← Back to Home
+            </a>
+            <span class="text-[11px] font-medium text-slate-400">KTLS Portal</span>
+        </div>
+
+    </div>
+
+    <!-- AUTHENTICATION JAVASCRIPT ENGINE -->
+    <script>
+        // Fallback default users if localStorage has not been initialized yet
+        const defaultDemoUsers = [
+            { id: "S101", name: "Alex Chan", role: "student", classInfo: "4A", stars: 120, password: "student123" },
+            { id: "S102", name: "Chloe Cheung", role: "student", classInfo: "4B", stars: 125, password: "student123" }
+        ];
+
+        function handleStudentLogin(event) {
+            event.preventDefault();
+            
+            const usernameInput = document.getElementById('username').value.trim();
+            const passwordInput = document.getElementById('student-password').value.trim();
+            const errorAlert = document.getElementById('error-alert');
+            const errorMessage = document.getElementById('error-message');
+
+            errorAlert.classList.add('hidden');
+
+            // 1. Retrieve user database saved by Admin console (or default roster)
+            const savedUsers = localStorage.getItem('ktls_user_db');
+            let userDatabase = savedUsers ? JSON.parse(savedUsers) : defaultDemoUsers;
+
+            // 2. Find matching student account by User name / ID and Password
+            const studentAcc = userDatabase.find(u => {
+                const uId = (u.id || '').toString().toLowerCase();
+                const uName = (u.name || '').toString().toLowerCase();
+                const targetUser = usernameInput.toLowerCase();
+                const isStudent = !u.role || u.role.toLowerCase() === 'student';
+                
+                // Matches either ID or Full Name
+                return isStudent && (uId === targetUser || uName === targetUser) && u.password === passwordInput;
+            });
+
+            if (studentAcc) {
+                // 3. Prepare session object formatted for student.html
+                const currentStudentSession = {
+                    id: studentAcc.id,
+                    name: studentAcc.name || 'Student',
+                    class: studentAcc.classInfo || studentAcc.class || '4A',
+                    stars: studentAcc.stars || 120
+                };
+
+                // 4. Store active student session in localStorage
+                localStorage.setItem('ktls_current_student', JSON.stringify(currentStudentSession));
+
+                // 5. Redirect to Student Portal Dashboard
+                window.location.href = 'student.html';
+            } else {
+                // Display error feedback
+                errorMessage.innerText = "Invalid User name or Password!";
+                errorAlert.classList.remove('hidden');
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('student-password');
+            passInput.type = passInput.type === 'password' ? 'text' : 'password';
+        }
+    </script>
+</body>
+</html>

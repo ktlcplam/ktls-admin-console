@@ -8,38 +8,37 @@
 </head>
 <body class="bg-amber-50/50 font-sans text-gray-800 min-h-screen p-4 md:p-8">
 
-    <!-- LOGIN MODAL -->
+    <!-- LOGIN MODAL (NO PASSWORD REQUIRED) -->
     <div id="login-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4">
             <div class="text-center space-y-1">
                 <span class="text-3xl">🏡</span>
-                <h2 class="text-lg font-bold text-slate-900">Parent Login</h2>
+                <h2 class="text-lg font-bold text-slate-900">Parent Portal</h2>
+                <p class="text-xs text-slate-500">Select your account to view child progress</p>
             </div>
-            <form onsubmit="handleParentLogin(event)" class="space-y-3">
+            <form onsubmit="handleParentLogin(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">Select Account</label>
-                    <select id="parent-select" class="w-full text-xs p-3 rounded-xl border border-gray-200 bg-slate-50 font-bold"></select>
+                    <select id="parent-select" class="w-full text-xs p-3 rounded-xl border border-gray-200 bg-slate-50 font-bold focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">Password</label>
-                    <input type="password" id="parent-pass" required placeholder="Enter password (default: parent123)" class="w-full text-xs p-3 rounded-xl border border-gray-200 bg-slate-50 font-mono">
-                </div>
-                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-3 rounded-xl shadow transition">View Child Progress</button>
+                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-3 rounded-xl shadow transition cursor-pointer">
+                    View Child Progress →
+                </button>
             </form>
         </div>
     </div>
 
     <!-- MAIN DASHBOARD -->
     <div id="parent-dashboard" class="max-w-3xl mx-auto space-y-6 hidden">
+        <!-- CLEANED UP HEADER (REMOVED REDUNDANT 'LINKED TO' SUBTITLE) -->
         <header class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex justify-between items-center">
             <div class="flex items-center gap-3">
                 <div class="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center text-2xl">🏡</div>
                 <div>
-                    <h1 class="text-lg font-bold text-slate-900" id="parent-name-display">Mr. Chan</h1>
-                    <span class="text-xs font-bold text-amber-600" id="linked-child-display">Linked to: Alex Chan (4A)</span>
+                    <h1 class="text-lg font-bold text-slate-900" id="parent-name-display">Welcome, Parent / Guardian of Alex Chan</h1>
                 </div>
             </div>
-            <button onclick="logoutParent()" class="text-xs font-bold text-gray-500 hover:text-slate-800 bg-slate-100 px-3 py-1.5 rounded-xl">Logout</button>
+            <button onclick="logoutParent()" class="text-xs font-bold text-gray-500 hover:text-slate-800 bg-slate-100 px-3 py-1.5 rounded-xl transition cursor-pointer">Logout</button>
         </header>
 
         <!-- CHILD PROGRESS -->
@@ -48,12 +47,78 @@
             <div class="grid grid-cols-2 gap-4 text-center">
                 <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
                     <p class="text-xs font-bold text-amber-800">Total Stars Earned</p>
-                    <p class="text-3xl font-black text-amber-600 mt-1">120 ⭐</p>
+                    <p id="child-stars-display" class="text-3xl font-black text-amber-600 mt-1">120 ⭐</p>
                 </div>
                 <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
                     <p class="text-xs font-bold text-emerald-800">Growth Rank</p>
                     <p class="text-3xl font-black text-emerald-600 mt-1">Top 10% 🏆</p>
                 </div>
+            </div>
+        </div>
+
+        <!-- 📜 SUBMIT CERTIFICATE FOR DOMAIN RECOGNITION -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <h2 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                    <span>📜</span> Submit Domain Certificate
+                </h2>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-purple-700 font-extrabold bg-purple-100 px-3 py-1 rounded-full">+5 Stars per Domain</span>
+                </div>
+            </div>
+            <p class="text-xs text-slate-500">Upload your child's award certificates in the 4 domains for teacher approval and star allocation.</p>
+
+            <form onsubmit="submitCertificate(event)" class="space-y-4">
+                <!-- Domain Selection -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">1. Select Domain</label>
+                        <!-- EYE-CATCHING INFORMATION BUTTON -->
+                        <a href="criteria.html" class="inline-flex items-center gap-1.5 text-xs font-black text-white bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-700 hover:to-indigo-800 px-3.5 py-1.5 rounded-full shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 border border-purple-300">
+                            <span>ℹ️ INFORMATION</span> ↗
+                        </a>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        <label class="cursor-pointer border border-amber-200 bg-amber-50/60 p-2.5 rounded-2xl flex items-center gap-2 font-bold text-amber-900 transition hover:bg-amber-100">
+                            <input type="radio" name="cert-domain" value="Academic" checked class="w-4 h-4 text-amber-600"> Academic
+                        </label>
+                        <label class="cursor-pointer border border-emerald-200 bg-emerald-50/60 p-2.5 rounded-2xl flex items-center gap-2 font-bold text-emerald-900 transition hover:bg-emerald-100">
+                            <input type="radio" name="cert-domain" value="Moral" class="w-4 h-4 text-emerald-600"> Moral
+                        </label>
+                        <label class="cursor-pointer border border-purple-200 bg-purple-50/60 p-2.5 rounded-2xl flex items-center gap-2 font-bold text-purple-900 transition hover:bg-purple-100">
+                            <input type="radio" name="cert-domain" value="Spiritual" class="w-4 h-4 text-purple-600"> Spiritual
+                        </label>
+                        <label class="cursor-pointer border border-rose-200 bg-rose-50/60 p-2.5 rounded-2xl flex items-center gap-2 font-bold text-rose-900 transition hover:bg-rose-100">
+                            <input type="radio" name="cert-domain" value="Talent" class="w-4 h-4 text-rose-600"> Talent
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Certificate Title -->
+                <div>
+                    <label for="cert-title" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">2. Certificate / Activity Title</label>
+                    <input type="text" id="cert-title" required placeholder="e.g. Hong Kong Youth Piano Competition - Merit Award" class="w-full text-xs p-3.5 rounded-2xl border border-gray-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-purple-500 focus:outline-none transition">
+                </div>
+
+                <!-- Upload Attachment -->
+                <div>
+                    <label for="cert-file" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">3. Attach Certificate Document / Proof</label>
+                    <input type="file" id="cert-file" accept="image/*,.pdf" class="w-full text-xs p-2.5 rounded-2xl border border-gray-200 bg-slate-50 text-slate-600 focus:outline-none transition cursor-pointer">
+                    <p class="text-[10px] text-gray-400 mt-1">Accepts images (PNG, JPG) or PDF files.</p>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-extrabold text-xs py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Submit Certificate to Teacher</span> 📤
+                </button>
+            </form>
+
+            <!-- Submitted Certificates History -->
+            <div class="pt-4 border-t border-slate-100 space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold text-slate-700">Submitted Certificate History & Teacher Status</h3>
+                    <span class="text-[10px] text-slate-400 font-medium">Auto-updates live</span>
+                </div>
+                <div id="submitted-certs-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
             </div>
         </div>
 
@@ -70,18 +135,18 @@
             <div class="space-y-1">
                 <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Quick Presets</label>
                 <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="usePreset('So proud of your hard work! Keep shining! 🌟')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-1.5 rounded-full border border-amber-200 transition">🌟 So proud of you!</button>
-                    <button type="button" onclick="usePreset('Keep trying your best, you are doing great! 💪')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-1.5 rounded-full border border-amber-200 transition">💪 Keep trying your best!</button>
-                    <button type="button" onclick="usePreset('Remember that we love you and believe in you! ❤️')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-1.5 rounded-full border border-amber-200 transition">❤️ We believe in you!</button>
+                    <button type="button" onclick="usePreset('So proud of your hard work! Keep shining! 🌟')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-1.5 rounded-full border border-amber-200 transition cursor-pointer">🌟 So proud of you!</button>
+                    <button type="button" onclick="usePreset('Keep trying your best, you are doing great! 💪')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-1.5 rounded-full border border-amber-200 transition cursor-pointer">💪 Keep trying your best!</button>
+                    <button type="button" onclick="usePreset('Remember that we love you and believe in you! ❤️')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-1.5 rounded-full border border-amber-200 transition cursor-pointer">❤️ We believe in you!</button>
                 </div>
             </div>
 
             <!-- Custom Input Form -->
             <form onsubmit="sendEncouragement(event)" class="space-y-3 pt-1">
                 <div>
-                    <textarea id="encouragement-text" rows="3" required placeholder="Write a warm note to inspire your child today..." class="w-full text-xs p-3 rounded-2xl border border-gray-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none transition"></textarea>
+                    <textarea id="encouragement-text" rows="3" required placeholder="Write a warm note to inspire your child today..." class="w-full text-xs p-3.5 rounded-2xl border border-gray-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none transition"></textarea>
                 </div>
-                <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-xs py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-xs py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
                     <span>Send Warm Words</span> 🚀
                 </button>
             </form>
@@ -95,25 +160,66 @@
 
     </div>
 
+    <!-- CENTERED POPUP CONFIRMATION MODAL -->
+    <div id="popup-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl relative border border-slate-100">
+            <div id="popup-icon" class="w-14 h-14 bg-purple-100 rounded-2xl flex items-center justify-center text-3xl mx-auto">🎉</div>
+            <div>
+                <h3 id="popup-title" class="text-base font-extrabold text-slate-900">Certificate Sent!</h3>
+                <p id="popup-message" class="text-xs text-slate-600 mt-2 leading-relaxed">
+                    Your certificate submission has been sent to the teacher for review.
+                </p>
+            </div>
+            <button onclick="closePopupModal()" class="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold rounded-2xl shadow-md transition cursor-pointer">
+                Got it! 👍
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC ENGINE -->
     <script>
         let currentParent = null;
 
         const defaultParents = [
-            { id: 'P1001', name: 'Mr. Chan', linkedTo: 'Alex Chan (4A)', password: 'parent123' },
-            { id: 'P1002', name: 'Mrs. Cheung', linkedTo: 'Chloe Cheung (4B)', password: 'parent123' },
-            { id: 'P1003', name: 'Mr. Ho', linkedTo: 'Grace Ho (4B)', password: 'parent123' }
+            { id: 'P1001', name: 'Mr. Chan', linkedTo: 'Alex Chan (4A)', studentId: 'S2001' },
+            { id: 'P1002', name: 'Mrs. Cheung', linkedTo: 'Chloe Cheung (4B)', studentId: 'S1001' },
+            { id: 'P1003', name: 'Mr. Ho', linkedTo: 'Grace Ho (4B)', studentId: 'S1003' }
         ];
 
+        // LISTEN TO REAL-TIME CHANGES FROM TEACHER PORTAL
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'ktls_certificate_requests_db' || e.key === 'ktls_student_roster') {
+                renderSubmittedCertificates();
+                if (currentParent) showDashboard(currentParent);
+            }
+        });
+
+        function showPopupModal(title, message, icon = "🎉") {
+            document.getElementById('popup-icon').innerText = icon;
+            document.getElementById('popup-title').innerText = title;
+            document.getElementById('popup-message').innerText = message;
+            document.getElementById('popup-modal').classList.remove('hidden');
+        }
+
+        function closePopupModal() {
+            document.getElementById('popup-modal').classList.add('hidden');
+        }
+
         function loadParentData() {
+            const activeSession = localStorage.getItem('ktls_current_parent');
+            if (activeSession) {
+                currentParent = JSON.parse(activeSession);
+                showDashboard(currentParent);
+                return;
+            }
+
             let users = JSON.parse(localStorage.getItem('ktls_user_db')) || [];
             let parents = users.filter(u => u.role === 'parent');
             
-            if (parents.length === 0) {
-                parents = defaultParents;
-            }
+            if (parents.length === 0) parents = defaultParents;
 
             document.getElementById('parent-select').innerHTML = parents.map(p => 
-                `<option value="${p.id}">${p.name} — (${p.linkedTo})</option>`
+                `<option value="${p.id}">${p.name} — (${p.linkedTo || 'Linked Student'})</option>`
             ).join('');
         }
 
@@ -123,17 +229,188 @@
             const selectedId = document.getElementById('parent-select').value;
             const parent = users.find(u => u.id === selectedId) || defaultParents.find(p => p.id === selectedId);
 
-            if (parent && (parent.password || 'parent123') === document.getElementById('parent-pass').value) {
+            if (parent) {
                 currentParent = parent;
-                document.getElementById('login-modal').classList.add('hidden');
-                document.getElementById('parent-dashboard').classList.remove('hidden');
-                document.getElementById('parent-name-display').innerText = parent.name;
-                document.getElementById('linked-child-display').innerText = `Linked to: ${parent.linkedTo}`;
-                
-                renderSentEncouragements();
-            } else { 
-                alert("❌ Incorrect password!"); 
+                localStorage.setItem('ktls_current_parent', JSON.stringify(parent));
+                showDashboard(parent);
             }
+        }
+
+        function showDashboard(parent) {
+            document.getElementById('login-modal').classList.add('hidden');
+            document.getElementById('parent-dashboard').classList.remove('hidden');
+            
+            // Extract clean student name (without class info in parentheses) for header greeting
+            const childName = parent.linkedTo ? parent.linkedTo.split('(')[0].trim() : 'Student';
+            document.getElementById('parent-name-display').innerText = `Welcome, Parent / Guardian of ${childName}`;
+            
+            const roster = JSON.parse(localStorage.getItem('ktls_student_roster')) || [];
+            const childMatch = roster.find(s => s.id === parent.studentId || (parent.linkedTo && parent.linkedTo.includes(s.name)));
+            if (childMatch) {
+                document.getElementById('child-stars-display').innerText = `${childMatch.stars || 120} ⭐`;
+            }
+
+            renderSentEncouragements();
+            renderSubmittedCertificates();
+        }
+
+        // COMPRESS ATTACHED IMAGE TO PREVENT BROWSER STORAGE LOCKUP
+        function compressImage(file, maxWidth = 500, quality = 0.5) {
+            return new Promise((resolve) => {
+                if (!file || !file.type.startsWith('image/')) {
+                    resolve('#');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => resolve('#');
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => resolve('#');
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function submitCertificate(e) {
+            e.preventDefault();
+            if (!currentParent) return;
+
+            const selectedDomain = document.querySelector('input[name="cert-domain"]:checked').value;
+            const titleInput = document.getElementById('cert-title');
+            const fileInput = document.getElementById('cert-file');
+            const submitBtn = document.getElementById('submit-btn');
+
+            const title = titleInput.value.trim();
+            if (!title) return;
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Processing Attachment...";
+
+            let fileDataUrl = '#';
+            let fileName = 'certificate_proof.pdf';
+
+            try {
+                if (fileInput.files && fileInput.files[0]) {
+                    const file = fileInput.files[0];
+                    fileName = file.name;
+                    fileDataUrl = await compressImage(file);
+                }
+
+                const certRequests = JSON.parse(localStorage.getItem('ktls_certificate_requests_db')) || [];
+
+                const newCertificate = {
+                    id: 'cert_' + Date.now(),
+                    studentId: currentParent.studentId || 'S2001',
+                    studentName: currentParent.linkedTo || 'Alex Chan (4A)',
+                    domain: selectedDomain,
+                    title: title,
+                    fileName: fileName,
+                    proofUrl: fileDataUrl,
+                    pointsRequested: 5,
+                    date: new Date().toISOString().split('T')[0],
+                    status: 'Pending Teacher Approval'
+                };
+
+                certRequests.unshift(newCertificate);
+
+                try {
+                    localStorage.setItem('ktls_certificate_requests_db', JSON.stringify(certRequests));
+                } catch (quotaErr) {
+                    console.warn("Storage quota full. Saving metadata without image payload.");
+                    newCertificate.proofUrl = '#';
+                    localStorage.setItem('ktls_certificate_requests_db', JSON.stringify(certRequests));
+                }
+
+                titleInput.value = '';
+                fileInput.value = '';
+
+                showPopupModal(
+                    "Certificate Sent!",
+                    "Your certificate has been submitted! You can now submit additional certificates for other domains.",
+                    "📜"
+                );
+
+                renderSubmittedCertificates();
+            } catch (err) {
+                console.error("Submission error:", err);
+                alert("Could not process submission. Please try again.");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span>Submit Certificate to Teacher</span> 📤`;
+            }
+        }
+
+        function renderSubmittedCertificates() {
+            if (!currentParent) return;
+
+            const certRequests = JSON.parse(localStorage.getItem('ktls_certificate_requests_db')) || [];
+            
+            // Match certificates for linked child
+            const childCerts = certRequests.filter(c => 
+                c.studentId === currentParent.studentId || 
+                (currentParent.linkedTo && currentParent.linkedTo.includes(c.studentName.split(' ')[0]))
+            );
+
+            const container = document.getElementById('submitted-certs-list');
+            if (childCerts.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-400 italic">No certificates submitted yet.</p>`;
+                return;
+            }
+
+            container.innerHTML = childCerts.map(cert => {
+                let statusBadge = '';
+                let cardStyle = 'bg-purple-50/60 border-purple-200/60';
+                let rejectionNote = '';
+
+                if (cert.status === 'Approved') {
+                    statusBadge = `<span class="text-[10px] font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-full shrink-0">✓ Approved (+${cert.pointsRequested || 5} ⭐)</span>`;
+                    cardStyle = 'bg-emerald-50/50 border-emerald-200/60';
+                } else if (cert.status === 'Rejected') {
+                    statusBadge = `<span class="text-[10px] font-extrabold text-rose-800 bg-rose-100 border border-rose-200 px-2.5 py-1 rounded-full shrink-0">✕ Rejected</span>`;
+                    cardStyle = 'bg-rose-50/50 border-rose-200/60';
+                    
+                    if (cert.rejectionReason) {
+                        rejectionNote = `
+                            <div class="mt-2 text-[11px] text-rose-800 bg-rose-100/70 p-2.5 rounded-xl font-medium border border-rose-200/60">
+                                💬 <strong>Teacher Note:</strong> ${cert.rejectionReason}
+                            </div>
+                        `;
+                    }
+                } else {
+                    statusBadge = `<span class="text-[10px] font-extrabold text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-full shrink-0">⏳ Pending Review</span>`;
+                }
+
+                return `
+                    <div class="${cardStyle} border p-3.5 rounded-2xl text-xs space-y-1 transition-all">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-bold text-slate-900 text-xs">${cert.title}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-200 text-purple-900">${cert.domain}</span>
+                                </div>
+                                <p class="text-[10px] text-slate-500 mt-0.5">Submitted: ${cert.date || 'Recent'} • ${cert.pointsRequested || 5} ⭐ requested</p>
+                            </div>
+                            ${statusBadge}
+                        </div>
+                        ${rejectionNote}
+                    </div>
+                `;
+            }).join('');
         }
 
         function usePreset(text) {
@@ -155,7 +432,7 @@
                 id: 'enc_' + Date.now(),
                 parentId: currentParent.id,
                 parentName: currentParent.name,
-                childName: currentParent.linkedTo,
+                childName: currentParent.linkedTo || 'Student',
                 message: messageText,
                 timestamp: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
             };
@@ -164,7 +441,13 @@
             localStorage.setItem('ktls_parent_encouragements', JSON.stringify(encouragements));
 
             textInput.value = '';
-            alert("✨ Message sent! Your child will see this message when they log into their portal.");
+
+            showPopupModal(
+                "Encouragement Sent!",
+                "Your warm message has been sent to your child! They will see this card when logging into their student portal.",
+                "💌"
+            );
+
             renderSentEncouragements();
         }
 
@@ -190,9 +473,10 @@
 
         function logoutParent() {
             currentParent = null;
+            localStorage.removeItem('ktls_current_parent');
             document.getElementById('login-modal').classList.remove('hidden');
             document.getElementById('parent-dashboard').classList.add('hidden');
-            document.getElementById('parent-pass').value = '';
+            loadParentData();
         }
 
         document.addEventListener('DOMContentLoaded', loadParentData);
